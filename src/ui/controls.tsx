@@ -6,6 +6,7 @@ import { Help } from './Help';
 
 // ---------- app context ----------
 export interface AppApi {
+  /** Current browser draft. Legacy consumers use the short name p. */
   p: Profile;
   /** mutate a draft copy; the app saves it */
   update: (fn: (d: Profile) => void) => void;
@@ -53,34 +54,100 @@ export function Field(f: FieldProps) {
   };
   return (
     <div className={`fld${f.full ? ' full' : ''}`}>
-      <div className="field-label"><label htmlFor={f.id}>{f.label}{f.required ? ' *' : ''}</label>{help && <Help label={f.label} copy={help} />}</div>
-      {f.area
-        ? <textarea {...common} rows={f.rows ?? 3} onChange={(e) => f.onChange(e.target.value)} />
-        : <input {...common} type={f.type ?? 'text'} autoComplete={f.autoComplete} onChange={(e) => f.onChange(e.target.value)} />}
+      <div className="field-label">
+        <label htmlFor={f.id}>
+          {f.label}
+          {f.required ? ' *' : ''}
+        </label>
+        {help && <Help label={f.label} copy={help} />}
+      </div>
+      {f.area ? (
+        <textarea {...common} rows={f.rows ?? 3} onChange={(e) => f.onChange(e.target.value)} />
+      ) : (
+        <input
+          {...common}
+          type={f.type ?? 'text'}
+          autoComplete={f.autoComplete}
+          onChange={(e) => f.onChange(e.target.value)}
+        />
+      )}
       {f.hint && <small id={`${f.id}-hint`}>{f.hint}</small>}
     </div>
   );
 }
 
-export function Seg<T extends string>({ value, options, onChange, label }: { value: T; options: { id: T; label: string }[]; onChange: (v: T) => void; label: string }) {
+export function Seg<T extends string>({
+  value,
+  options,
+  onChange,
+  label,
+}: {
+  value: T;
+  options: { id: T; label: string }[];
+  onChange: (v: T) => void;
+  label: string;
+}) {
   return (
     <div className="seg" role="group" aria-label={label}>
       {options.map((o) => (
-        <button type="button" key={o.id} aria-pressed={value === o.id} onClick={() => onChange(o.id)}>{o.label}</button>
+        <button
+          type="button"
+          key={o.id}
+          aria-pressed={value === o.id}
+          onClick={() => onChange(o.id)}
+        >
+          {o.label}
+        </button>
       ))}
     </div>
   );
 }
 
-export function Choice({ on, onClick, children, id }: { on: boolean; onClick: () => void; children: ReactNode; id?: string }) {
-  return <button type="button" id={id} className="choice" aria-pressed={on} onClick={onClick}>{children}</button>;
+export function Choice({
+  on,
+  onClick,
+  children,
+  id,
+}: {
+  on: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  id?: string;
+}) {
+  return (
+    <button type="button" id={id} className="choice" aria-pressed={on} onClick={onClick}>
+      {children}
+    </button>
+  );
 }
 
-export function Card({ title, children, actions, id, helpKey }: { title?: string; children: ReactNode; actions?: ReactNode; id?: string; helpKey?: HelpKey }) {
+export function Card({
+  title,
+  children,
+  actions,
+  id,
+  helpKey,
+}: {
+  title?: string;
+  children: ReactNode;
+  actions?: ReactNode;
+  id?: string;
+  helpKey?: HelpKey;
+}) {
   const lang = useContext(UiLang);
   return (
     <section className="card" id={id}>
-      {(title || actions) && <div className="card-head">{title && <div className="card-title-help"><h2 className="card-title">{title}</h2>{helpKey && <Help label={title} copy={sectionHelp(helpKey, lang)} />}</div>}{actions}</div>}
+      {(title || actions) && (
+        <div className="card-head">
+          {title && (
+            <div className="card-title-help">
+              <h2 className="card-title">{title}</h2>
+              {helpKey && <Help label={title} copy={sectionHelp(helpKey, lang)} />}
+            </div>
+          )}
+          {actions}
+        </div>
+      )}
       {children}
     </section>
   );
@@ -95,11 +162,31 @@ export function ScreenHead({ title, lead }: { title: string; lead?: ReactNode })
   );
 }
 
-export function StepNav({ back, next, nextLabel, backLabel }: { back?: () => void; next?: () => void; nextLabel: string; backLabel: string }) {
+export function StepNav({
+  back,
+  next,
+  nextLabel,
+  backLabel,
+}: {
+  back?: () => void;
+  next?: () => void;
+  nextLabel: string;
+  backLabel: string;
+}) {
   return (
     <div className="nav">
-      {back ? <button type="button" className="btn" onClick={back}>{backLabel}</button> : <span />}
-      {next && <button type="button" className="btn primary" onClick={next}>{nextLabel}</button>}
+      {back ? (
+        <button type="button" className="btn" onClick={back}>
+          {backLabel}
+        </button>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <button type="button" className="btn primary" onClick={next}>
+          {nextLabel}
+        </button>
+      )}
     </div>
   );
 }

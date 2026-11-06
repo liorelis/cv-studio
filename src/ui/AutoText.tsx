@@ -9,5 +9,12 @@ export function AutoText(props: TextareaHTMLAttributes<HTMLTextAreaElement> & { 
     el.style.height = 'auto';
     el.style.height = `${el.scrollHeight + 2}px`;
   }, [props.value]);
-  return <textarea ref={ref} rows={1} {...props} style={{ minHeight: 0, resize: 'none', overflow: 'hidden', ...props.style }} />;
+  return (
+    <textarea
+      ref={ref}
+      rows={1}
+      {...props}
+      style={{ minHeight: 0, resize: 'none', overflow: 'hidden', ...props.style }}
+    />
+  );
 }

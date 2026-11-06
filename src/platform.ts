@@ -10,14 +10,19 @@ interface Downloads {
   save: (r: { filename: string; data: Blob | string }) => Promise<unknown>;
 }
 
-const claude = (): ClaudeRuntime | undefined => (globalThis as unknown as { claude?: ClaudeRuntime }).claude;
+const claude = (): ClaudeRuntime | undefined =>
+  (globalThis as unknown as { claude?: ClaudeRuntime }).claude;
 
 export const inArtifact = (): boolean => typeof claude()?.use === 'function';
 export const canPrint = (): boolean => !inArtifact();
 
 export type SaveResult = 'saved' | 'declined' | 'failed';
 
-export async function saveFile(filename: string, data: Blob | string, mime = 'application/octet-stream'): Promise<SaveResult> {
+export async function saveFile(
+  filename: string,
+  data: Blob | string,
+  mime = 'application/octet-stream',
+): Promise<SaveResult> {
   const c = claude();
   if (c?.use) {
     try {
@@ -52,7 +57,10 @@ export function printPage(): void {
 /** A file name without characters systems reject, at most `max` characters, cut between words when possible
  * (60 Hebrew characters stay far below the 255-byte limit of macOS and Windows). */
 export function safeFileName(s: string, max = 60): string {
-  const clean = s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+  const clean = s
+    .replace(/[\\/:*?"<>|]+/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
   if (clean.length <= max) return clean || 'CV';
   const cut = clean.slice(0, max + 1);
   const space = cut.lastIndexOf(' ');

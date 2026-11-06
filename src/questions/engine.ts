@@ -39,13 +39,17 @@ function alreadyKnown(q: Question, item: ExperienceItem): boolean {
 /** Questions still worth asking, most important first. Answered or skipped ones never return. */
 export function openQuestions(item: ExperienceItem, p: Profile): Question[] {
   // A follow-up goes straight after the question that opened it, while the topic is fresh.
-  const followUpOfAnswered = new Set(QUESTIONS.filter((q) => hasValue(item.answers[q.id]) && item.answers[q.id].value !== false).flatMap((q) => q.followUp ?? []));
-  return QUESTIONS
-    .filter((q) => applies(q, item, p))
+  const followUpOfAnswered = new Set(
+    QUESTIONS.filter(
+      (q) => hasValue(item.answers[q.id]) && item.answers[q.id].value !== false,
+    ).flatMap((q) => q.followUp ?? []),
+  );
+  return QUESTIONS.filter((q) => applies(q, item, p))
     .filter((q) => {
       const a = item.answers[q.id];
       if (a?.skipped) return false;
-      if (a && a.value !== undefined && !(typeof a.value === 'string' && a.value.trim() === '')) return false;
+      if (a && a.value !== undefined && !(typeof a.value === 'string' && a.value.trim() === ''))
+        return false;
       return !alreadyKnown(q, item);
     })
     .map((q, i) => ({ q, i, rank: q.importance + (followUpOfAnswered.has(q.id) ? 10 : 0) }))
@@ -54,8 +58,14 @@ export function openQuestions(item: ExperienceItem, p: Profile): Question[] {
 }
 
 /** Questions the user already answered or skipped, for review and change. */
-export function handledQuestions(item: ExperienceItem, p: Profile): { q: Question; answer: Answer }[] {
-  return QUESTIONS.filter((q) => item.answers[q.id] && applies(q, item, p)).map((q) => ({ q, answer: item.answers[q.id] }));
+export function handledQuestions(
+  item: ExperienceItem,
+  p: Profile,
+): { q: Question; answer: Answer }[] {
+  return QUESTIONS.filter((q) => item.answers[q.id] && applies(q, item, p)).map((q) => ({
+    q,
+    answer: item.answers[q.id],
+  }));
 }
 
 /** Clear follow-up answers when their parent is changed to "no", so stale data can't leak into phrasing. */

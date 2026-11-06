@@ -10,6 +10,9 @@ export function markFresh(texts: string[]) {
 export function isFresh(text: string) {
   const at = fresh.get(key(text));
   if (at === undefined) return false;
-  if (Date.now() - at > WINDOW_MS) { fresh.delete(key(text)); return false; }
+  if (Date.now() - at > WINDOW_MS) {
+    fresh.delete(key(text));
+    return false;
+  }
   return true;
 }

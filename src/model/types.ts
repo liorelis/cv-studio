@@ -5,8 +5,20 @@ export type Lang = 'he' | 'en';
 export type L10n = { he: string; en: string };
 
 export type FieldId =
-  | 'dev' | 'design' | 'data' | 'marketing' | 'sales' | 'service' | 'operations'
-  | 'admin' | 'finance' | 'hr' | 'education' | 'health' | 'research' | 'other';
+  | 'dev'
+  | 'design'
+  | 'data'
+  | 'marketing'
+  | 'sales'
+  | 'service'
+  | 'operations'
+  | 'admin'
+  | 'finance'
+  | 'hr'
+  | 'education'
+  | 'health'
+  | 'research'
+  | 'other';
 
 export type Stage = 'entry' | 'experienced' | 'switch';
 
@@ -66,8 +78,16 @@ export interface EducationItem {
 }
 
 export type LinkType =
-  | 'linkedin' | 'github' | 'gitlab' | 'behance' | 'dribbble' | 'kaggle'
-  | 'portfolio' | 'website' | 'scholar' | 'other';
+  | 'linkedin'
+  | 'github'
+  | 'gitlab'
+  | 'behance'
+  | 'dribbble'
+  | 'kaggle'
+  | 'portfolio'
+  | 'website'
+  | 'scholar'
+  | 'other';
 
 export interface LinkItem {
   id: string;
@@ -85,8 +105,16 @@ export interface LanguageItem {
 }
 
 export type SectionId =
-  | 'summary' | 'experience' | 'military' | 'projects' | 'volunteer'
-  | 'education' | 'skills' | 'languages' | 'custom' | 'extra';
+  | 'summary'
+  | 'experience'
+  | 'military'
+  | 'projects'
+  | 'volunteer'
+  | 'education'
+  | 'skills'
+  | 'languages'
+  | 'custom'
+  | 'extra';
 
 export type TemplateId = 'classic' | 'modern' | 'minimal' | 'sidebar' | 'twocol';
 export type FontId = 'assistant' | 'heebo' | 'rubik' | 'frank' | 'arial' | 'aptos' | 'calibri';
@@ -140,10 +168,16 @@ export interface Personal {
   photo?: string;
 }
 
-export interface GuideState { stage: number; question: string; item: string; edu: string; persona: string }
+export interface GuideState {
+  stage: number;
+  question: string;
+  item: string;
+  edu: string;
+  persona: string;
+}
 
 export interface Profile {
-  emphasis?: Record<string,{source:string;ranges:[number,number][]}>;
+  emphasis?: Record<string, { source: string; ranges: [number, number][] }>;
   /** Heading the user chose for their own extra section, e.g. Publications. */
   customSectionTitle?: string;
   /** The person's own heading for a section in the CV, e.g. "Selected Projects" instead of "Projects". */

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.next/
+.vinext/
+.wrangler/
+.sites-runtime/
+.openai/
+outputs/
+work/
+.env*
+.dev.vars*
+private-*.json
+package-lock.json
+*.tsbuildinfo
+# Tooling copied from the hosting starter; not authored product code.
+scripts/vite/
+scripts/connector-preview/
+lib/connector-*.mts
+lib/connector-*.d.ts
+lib/connectors.ts
+lib/connector-context.ts
+cloudflare-env.d.ts

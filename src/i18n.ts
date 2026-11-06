@@ -1,5 +1,15 @@
 import { createContext, useContext } from 'react';
-import type { EduKind, FieldId, ItemKind, L10n, Lang, LangLevel, LinkType, SectionId, Stage } from './model/types';
+import type {
+  EduKind,
+  FieldId,
+  ItemKind,
+  L10n,
+  Lang,
+  LangLevel,
+  LinkType,
+  SectionId,
+  Stage,
+} from './model/types';
 
 export const UiLang = createContext<Lang>('he');
 
@@ -29,12 +39,31 @@ export const FIELDS: { id: FieldId; label: L10n }[] = [
   { id: 'research', label: { he: 'מחקר ואקדמיה', en: 'Research and academia' } },
   { id: 'other', label: { he: 'אחר', en: 'Other' } },
 ];
-export const fieldLabel = (f: FieldId | '', l: Lang): string => FIELDS.find((x) => x.id === f)?.label[l] ?? '';
+export const fieldLabel = (f: FieldId | '', l: Lang): string =>
+  FIELDS.find((x) => x.id === f)?.label[l] ?? '';
 
 export const STAGES: { id: Stage; label: L10n; hint: L10n }[] = [
-  { id: 'entry', label: { he: 'בתחילת הדרך', en: 'Starting out' }, hint: { he: 'סטודנטים, בוגרים טריים, אחרי צבא, מעט ניסיון בתחום', en: 'Student, recent graduate, little experience in the field' } },
-  { id: 'experienced', label: { he: 'עם ניסיון בתחום', en: 'Experienced' }, hint: { he: 'עבדתם בתחום הזה כבר', en: 'You have worked in this field' } },
-  { id: 'switch', label: { he: 'עושים הסבה', en: 'Changing careers' }, hint: { he: 'ניסיון בתחום אחר, עוברים לתחום חדש', en: 'Experience elsewhere, moving to a new field' } },
+  {
+    id: 'entry',
+    label: { he: 'בתחילת הדרך', en: 'Starting out' },
+    hint: {
+      he: 'סטודנטים, בוגרים טריים, אחרי צבא, מעט ניסיון בתחום',
+      en: 'Student, recent graduate, little experience in the field',
+    },
+  },
+  {
+    id: 'experienced',
+    label: { he: 'עם ניסיון בתחום', en: 'Experienced' },
+    hint: { he: 'עבדתם בתחום הזה כבר', en: 'You have worked in this field' },
+  },
+  {
+    id: 'switch',
+    label: { he: 'עושים הסבה', en: 'Changing careers' },
+    hint: {
+      he: 'ניסיון בתחום אחר, עוברים לתחום חדש',
+      en: 'Experience elsewhere, moving to a new field',
+    },
+  },
 ];
 
 export const KIND_LABEL: Record<ItemKind, L10n> = {
@@ -54,8 +83,16 @@ export const EDU_LABEL: Record<EduKind, L10n> = {
 };
 
 export const LINK_LABEL: Record<LinkType, string> = {
-  linkedin: 'LinkedIn', github: 'GitHub', gitlab: 'GitLab', behance: 'Behance', dribbble: 'Dribbble',
-  kaggle: 'Kaggle', portfolio: 'Portfolio', website: 'Website', scholar: 'Google Scholar', other: 'Link',
+  linkedin: 'LinkedIn',
+  github: 'GitHub',
+  gitlab: 'GitLab',
+  behance: 'Behance',
+  dribbble: 'Dribbble',
+  kaggle: 'Kaggle',
+  portfolio: 'Portfolio',
+  website: 'Website',
+  scholar: 'Google Scholar',
+  other: 'Link',
 };
 export const LINK_LABEL_UI: Partial<Record<LinkType, L10n>> = {
   portfolio: { he: 'תיק עבודות', en: 'Portfolio' },
@@ -70,8 +107,14 @@ export const FIELD_LINKS: Record<FieldId, LinkType[]> = {
   design: ['behance', 'dribbble', 'portfolio', 'linkedin'],
   data: ['github', 'kaggle', 'linkedin'],
   marketing: ['portfolio', 'website', 'linkedin'],
-  sales: ['linkedin'], service: ['linkedin'], operations: ['linkedin'], admin: ['linkedin'],
-  finance: ['linkedin'], hr: ['linkedin'], education: ['linkedin', 'website'], health: ['linkedin'],
+  sales: ['linkedin'],
+  service: ['linkedin'],
+  operations: ['linkedin'],
+  admin: ['linkedin'],
+  finance: ['linkedin'],
+  hr: ['linkedin'],
+  education: ['linkedin', 'website'],
+  health: ['linkedin'],
   research: ['scholar', 'website', 'linkedin'],
   other: ['linkedin', 'portfolio'],
 };
@@ -98,12 +141,19 @@ export const SECTION_TITLE: Record<SectionId, L10n> = {
 };
 
 /** A section heading, using the user's own title for their custom section. */
-export function sectionLabel(s: SectionId, lang: Lang, custom?: string, titles?: Partial<Record<SectionId, string>>, kinds?: string[]): string {
+export function sectionLabel(
+  s: SectionId,
+  lang: Lang,
+  custom?: string,
+  titles?: Partial<Record<SectionId, string>>,
+  kinds?: string[],
+): string {
   const own = titles?.[s]?.trim();
   if (own) return own;
   if (s === 'military' && kinds) {
     // Name what the person actually did: "Military Service", not a form-style "Military / National Service".
-    const mil = kinds.includes('military'), nat = kinds.includes('national');
+    const mil = kinds.includes('military'),
+      nat = kinds.includes('national');
     if (mil && !nat) return lang === 'he' ? 'שירות צבאי' : 'Military Service';
     if (nat && !mil) return lang === 'he' ? 'שירות לאומי' : 'National Service';
     if (mil && nat) return lang === 'he' ? 'שירות צבאי ולאומי' : 'Military and National Service';

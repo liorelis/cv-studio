@@ -14,34 +14,74 @@ export const FONT_STACK: Record<FontId, string> = {
   calibri: 'Calibri, Carlito, Arial, sans-serif',
 };
 export const FONT_LABEL: Record<FontId, string> = {
-  assistant: 'Assistant', heebo: 'Heebo', rubik: 'Rubik', frank: 'Frank Ruhl Libre', arial: 'Arial', aptos: 'Aptos', calibri: 'Calibri',
+  assistant: 'Assistant',
+  heebo: 'Heebo',
+  rubik: 'Rubik',
+  frank: 'Frank Ruhl Libre',
+  arial: 'Arial',
+  aptos: 'Aptos',
+  calibri: 'Calibri',
 };
 export const SPACING_SCALE: Record<Spacing, number> = { compact: 0.78, normal: 1, airy: 1.25 };
 
 /** The three styles: each template sets its own colour and font, used by preview, PDF and Word alike. */
 export const TEMPLATE_LOOK = {
   classic: { accent: '#1B365D', font: 'Arial, Helvetica, sans-serif', word: 'Arial' },
-  modern: { accent: '#1F4E79', font: "Aptos, Calibri, 'Segoe UI', Arial, sans-serif", word: 'Aptos' },
+  modern: {
+    accent: '#1F4E79',
+    font: "Aptos, Calibri, 'Segoe UI', Arial, sans-serif",
+    word: 'Aptos',
+  },
   minimal: { accent: '#6B1D2F', font: "Georgia, 'Times New Roman', serif", word: 'Georgia' },
-  twocol: { accent: '#2D4A6B', font: "Arial, Helvetica, sans-serif", word: 'Arial' },
-  sidebar: { accent: '#1A3F7A', font: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif", word: 'Calibri' },
+  twocol: { accent: '#2D4A6B', font: 'Arial, Helvetica, sans-serif', word: 'Arial' },
+  sidebar: {
+    accent: '#1A3F7A',
+    font: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif",
+    word: 'Calibri',
+  },
 } as const;
 /** The colour actually used: the person's choice, otherwise the template's. */
-export const accentOf = (d: { template: keyof typeof TEMPLATE_LOOK; color?: string }) => (d.color && /^#[0-9a-fA-F]{6}$/.test(d.color) ? d.color : (TEMPLATE_LOOK[d.template] ?? TEMPLATE_LOOK.classic).accent);
+export const accentOf = (d: { template: keyof typeof TEMPLATE_LOOK; color?: string }) =>
+  d.color && /^#[0-9a-fA-F]{6}$/.test(d.color)
+    ? d.color
+    : (TEMPLATE_LOOK[d.template] ?? TEMPLATE_LOOK.classic).accent;
 /** Headings in a side column: chosen explicitly, or the Side Headings template's default. */
-export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' }) => d.template !== 'twocol' && (d.headings ? d.headings === 'side' : d.template === 'sidebar');
+export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' }) =>
+  d.template !== 'twocol' && (d.headings ? d.headings === 'side' : d.template === 'sidebar');
 /** Two Column: these sections sit in the side column with the name and contact details; the rest fill the main column. */
 export const SIDE_SECTIONS = ['skills', 'languages', 'extra'];
 /** Side Headings: the heading column is as wide as the longest word in the headings (11pt bold), so the text starts right after it. */
 export function sideColumnPt(labels: string[], fit = 1): number {
-  const w = (ch: string) => (/[A-Z0-9]/.test(ch) ? 0.66 : /[\u0590-\u05FF]/.test(ch) ? 0.6 : /[a-z]/.test(ch) ? 0.6 : 0.4);
-  const longest = Math.max(0, ...labels.flatMap((l) => l.toUpperCase().split(/\s+/)).map((word) => [...word].reduce((a, ch) => a + w(ch), 0)));
+  const w = (ch: string) =>
+    /[A-Z0-9]/.test(ch) ? 0.66 : /[\u0590-\u05FF]/.test(ch) ? 0.6 : /[a-z]/.test(ch) ? 0.6 : 0.4;
+  const longest = Math.max(
+    0,
+    ...labels
+      .flatMap((l) => l.toUpperCase().split(/\s+/))
+      .map((word) => [...word].reduce((a, ch) => a + w(ch), 0)),
+  );
   return Math.round(Math.min(150, Math.max(58, longest * 11 * fit + 6)));
 }
 /** Ready colours for the design step; all dark enough to read on white. */
-export const COLOR_PRESETS = ['#1B365D', '#007ACC', '#6B1D2F', '#000000', '#2E4A62', '#1D6B6B', '#2F5D3A', '#5F5389'];
+export const COLOR_PRESETS = [
+  '#1B365D',
+  '#007ACC',
+  '#6B1D2F',
+  '#000000',
+  '#2E4A62',
+  '#1D6B6B',
+  '#2F5D3A',
+  '#5F5389',
+];
 /** Contrast against white (WCAG), for a gentle warning on very light colours. */
-export function contrastOnWhite(hex: string): number { const c = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return 1.05 / (L + 0.05); }
+export function contrastOnWhite(hex: string): number {
+  const c = [1, 3, 5].map((i) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  return 1.05 / (L + 0.05);
+}
 /** Name and heading colours offered in the design step. */
 export const INK = { black: '#000000', bluegray: '#2E4A62' } as const;
 /** Fonts offered in the design step: safe on any computer that opens the Word file. */
@@ -186,5 +226,7 @@ const CV_CSS_RAW = `
 .cv-photo{grid-column:1;grid-row:1/span 4;width:2.6cm;height:2.6cm;object-fit:cover;border-radius:4pt;display:block}
 `;
 /** Fit to one page: every text size in pt is scaled by --f (1 unless the person asked to fit). */
-export const CV_CSS = CV_CSS_RAW.replace(/font-size:([^;}]*\dpt[^;}]*)/g, (_m, v: string) => `font-size:calc((${v}) * var(--f,1))`);
-
+export const CV_CSS = CV_CSS_RAW.replace(
+  /font-size:([^;}]*\dpt[^;}]*)/g,
+  (_m, v: string) => `font-size:calc((${v}) * var(--f,1))`,
+);

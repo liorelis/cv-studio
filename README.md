@@ -1,41 +1,79 @@
-# CV Studio — personal Cloudflare deployment
+# CV Studio
 
-Public URL: https://cv-studio.liorelis-cv.workers.dev
+Free, Hebrew-first resume builder with an English CV option. React and TypeScript run on vinext/Vite, with Cloudflare Workers and D1 for the server.
 
-This checkout is the personal Cloudflare version. The previous Sites checkout is kept separately. CV data stays in each visitor's browser. Feedback, usage events and editable welcome content are stored in the personal D1 database. The earlier feedback and usage rows have been copied without deleting their source records. Browser drafts do not move automatically between domains; transfer them with a JSON backup.
+**Start here: [מדריך קריאת הקוד בעברית](docs/CODE-GUIDE.he.md)**
 
-## No paid services
+- [התקנה ועבודה מקומית בעברית](README.he.md)
+- [GitHub workflow in Hebrew](GITHUB-HE.txt)
+- [Live website](https://cv-studio.liorelis-cv.workers.dev/)
 
-The app uses Cloudflare Workers Free, D1 Free and a workers.dev address. It has no paid AI dependency, purchased domain, paid authentication provider or automatic upgrade logic. Free-tier quotas can make the service unavailable until quotas reset. Cloudflare Access was not activated because its onboarding requested a payment method and authorization for overage charges.
+## Local development
 
-## Admin
-
-Visit `/admin`. The fixed administrator email is `liorelis2468@gmail.com`. A one-time setup link lets the owner choose a password of at least 14 characters. The setup token is a Cloudflare secret, never part of the browser bundle or project archive. Setup is disabled once an account exists. Passwords use PBKDF2-SHA256 with a random salt and 100,000 iterations. Sessions expire after eight hours; only hashes of random session tokens are stored. Cookies are Secure, HttpOnly and SameSite=Lax. Logout revokes the server session. Login attempts are rate-limited. All admin APIs authorize the session and check the origin for writes. Client-supplied email headers cannot grant access. There is no public password-reset endpoint; recovery requires the Cloudflare account owner.
-
-To provision a fresh deployment, `scripts/provision-admin.mjs` creates a private bootstrap file outside this checkout and uploads only the setup secret to the Worker. Do not put bootstrap tokens in source control, public URLs, screenshots or archives. Do not rerun provisioning to reset an existing account.
-
-## Product
-
-The writing helper now appears directly under each role, on both the experience and editing screens. It offers task choices matched to restaurant/service, retail, software, office and management context, plus a free-text option. Nothing is preselected: only explicitly selected tasks become an editable preview, and only approval inserts the lines. A team size is used only if explicitly entered and valid. Supported conservative rewrites appear beneath existing lines, for example changing a plain role statement into CV wording without adding duties. Unsupported free text is left unchanged. These are local rules and guided task prompts, not unrestricted generative rewriting. Export shows immediate improvement actions linked to the relevant role. Additional guided questions remain available as an optional expansion.
-
-`npm run test:coach` checks the original cafe example, task confirmation, no invented counts, negation handling, unchanged source data and Hebrew/English wording. It writes a fictional backup outside this checkout for isolated browser QA; it never imports or edits the real user's draft.
-
-Hebrew-first and English CVs, guided questions, template-based wording suggestions, editable text, two CV designs, JSON backup, DOCX and browser print-to-PDF. The 50 follow-up questions have contextual help explaining how answers affect the document, with clearly labelled examples. Suggestions are inserted only after user approval. Free text is not rewritten by a generative model. Feedback is optional and does not attach the CV.
-
-## Build and deploy
-
-Requires Node.js 22.13 or later and Wrangler authentication to the personal Cloudflare account.
+Use Node.js 22.13 or newer. From the project folder:
 
 ```sh
-npm install
-npm run typecheck
-npm run build
-node scripts/prepare-cloudflare.mjs
-node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json
+npm ci
+npm run dev
 ```
 
-`cloudflare-deploy.json` identifies the personal account and database; it contains no tokens. Before first deployment, apply pending SQL migrations in order with Wrangler D1 using the generated personal config. Do not replay applied migrations. Local and remote databases are separate.
+Open the local URL printed by the development server. Browser drafts belong to that origin and do not automatically move between the local and live sites. Use the app's JSON backup to transfer a draft deliberately.
 
-`npm run test:api` targets only the local server at `127.0.0.1:5175` with a deliberately fake bootstrap token. Start a local Worker with `--var ADMIN_SETUP_TOKEN:LOCAL_TEST_ONLY_NOT_REAL` and apply the migrations locally first. Tests cover setup authorization, password login, session access, logout, CSRF, duplicate setup and login rate limits. Never run these tests against the public account.
+## Find the code you want to change
 
-Do not publish `.wrangler/`, `.sites-runtime/`, private bootstrap files or local environment files. PDF output and Microsoft Word rendering still require final manual checking.
+| Responsibility                                       | Entry point                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Restore the draft, update state and autosave         | [`src/App.tsx`](src/App.tsx)                                                                                 |
+| Questions and navigation through the current journey | [`src/guided/Studio.tsx`](src/guided/Studio.tsx)                                                             |
+| Interface layout and responsive styles               | [`src/styles.css`](src/styles.css)                                                                           |
+| Editable welcome text and defaults                   | [`src/site-content.ts`](src/site-content.ts)                                                                 |
+| Resume data types                                    | [`src/model/types.ts`](src/model/types.ts)                                                                   |
+| Saved draft validation and migration                 | [`src/model/schema.ts`](src/model/schema.ts)                                                                 |
+| Local writing suggestions                            | [`src/guided/writing.ts`](src/guided/writing.ts), [`src/phrasing/`](src/phrasing/)                           |
+| Resume review findings                               | [`src/diagnosis/rules.ts`](src/diagnosis/rules.ts)                                                           |
+| HTML preview and browser print-to-PDF                | [`src/render/CvDocument.tsx`](src/render/CvDocument.tsx), [`src/render/cvStyles.ts`](src/render/cvStyles.ts) |
+| Editable Word export                                 | [`src/render/docx.ts`](src/render/docx.ts)                                                                   |
+| Admin interface                                      | [`app/admin/AdminDashboard.tsx`](app/admin/AdminDashboard.tsx)                                               |
+| Authorized admin actions, feedback and usage         | [`app/api/`](app/api/)                                                                                       |
+
+## Formatting and checks
+
+```sh
+npm run format        # Apply the shared formatting rules
+npm run format:check  # Check formatting without changing files
+npm run verify        # Type checking and product regression tests
+npm run build         # Build the production worker and browser assets
+```
+
+Prettier is pinned as a development dependency. `.editorconfig`, `.prettierrc.json` and `.vscode/` keep indentation and formatting consistent. VS Code recommends the official Prettier extension; installing that extension enables the workspace's format-on-save setting.
+
+The `scripts/check-*` files contain the product checks. `npm run test:api` is a separate local-only authentication test for a prepared Worker at `127.0.0.1:5175`; it uses deliberately fake bootstrap values. Do not run it against production.
+
+## Data and privacy boundaries
+
+- A candidate's `Profile` stays in their browser. `src/model/store.ts` connects localStorage and IndexedDB through the revision protection in `store-core.ts`.
+- Local writing rules produce suggestions. Approval is required before suggestions enter the CV. There is no paid AI API dependency.
+- External chat prompts are copied and sent manually by the user.
+- D1 stores optional feedback, coarse usage information, admin sessions and editable welcome content. It does not store the candidate's CV.
+- Admin routes require a valid server session. The private entrance uses `ADMIN_ENTRY_KEY` in addition to the administrator password; do not put the entrance link or bootstrap tokens in the repository. An anonymous visit to `/admin` is intentionally unavailable.
+
+## Deployment
+
+GitHub contains the source and its history. A GitHub commit does **not** automatically deploy this project. The live worker is `cv-studio` in the owner's existing Cloudflare account.
+
+After checks pass, an authenticated owner can deploy using the existing configuration:
+
+```sh
+node scripts/prepare-cloudflare.mjs
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json --keep-vars
+```
+
+Run `npm run build` before these commands. `cloudflare-deploy.json` identifies the account and D1 database and contains no authentication tokens. Keep the existing Worker secrets. SQL migrations live in `drizzle/`; review pending migrations, back up the database, and apply only unapplied migrations to the intended environment. A local D1 database and the live database are separate.
+
+The application has no purchased domain or paid AI integration. Cloudflare free-tier quotas still apply. Do not enable paid features or create replacement resources as part of a routine code update.
+
+## Files that stay out of Git
+
+Do not commit `.env*`, `.dev.vars*`, `.wrangler/`, `.sites-runtime/`, private bootstrap files, local database files or candidate documents. `.gitignore` excludes local state and exports. Check `git diff --cached` before every commit.
+
+Code backups and Git history do not back up live feedback, live usage data or browser drafts. Those require their own backup process.

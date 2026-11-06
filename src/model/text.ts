@@ -1,30 +1,58 @@
 /** Plain punctuation for all authored content and exported documents. */
-export function plainPunctuation(text:string):string {
- return text.replace(/[ \t]*[\u2013\u2014\u2015][ \t]*/g,' - ');
+export function plainPunctuation(text: string): string {
+  return text.replace(/[ \t]*[\u2013\u2014\u2015][ \t]*/g, ' - ');
 }
-export function plainContent<T>(value:T):T {
- if(typeof value==='string')return plainPunctuation(value) as T;
- if(Array.isArray(value))return value.map(item=>plainContent(item)) as T;
- if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,key==='url'?item:plainContent(item)])) as T;
- return value;
+export function plainContent<T>(value: T): T {
+  if (typeof value === 'string') return plainPunctuation(value) as T;
+  if (Array.isArray(value)) return value.map((item) => plainContent(item)) as T;
+  if (value && typeof value === 'object')
+    return Object.fromEntries(
+      Object.entries(value).map(([key, item]) => [key, key === 'url' ? item : plainContent(item)]),
+    ) as T;
+  return value;
 }
 
 /** Use words in prose without changing brand names or URL query strings. */
-export function displayCvText(text:string):string{return plainPunctuation(text).replace(/(^|\s)&(?=\s|$)/g,'$1and')}
+export function displayCvText(text: string): string {
+  return plainPunctuation(text).replace(/(^|\s)&(?=\s|$)/g, '$1and');
+}
 
 /** Latin text typed in all capitals ("TOTAL ADMIN ACADEMY"). Short acronyms alone (ORT, IDF, SQL) are not shouting. */
 export function isShouting(s: string): boolean {
   const letters = s.replace(/[^A-Za-z]/g, '');
-  return letters.length >= 6 && letters === letters.toUpperCase() && s.split(/[\s\-/]+/).some((w) => w.replace(/[^A-Za-z]/g, '').length > 3);
+  return (
+    letters.length >= 6 &&
+    letters === letters.toUpperCase() &&
+    s.split(/[\s\-/]+/).some((w) => w.replace(/[^A-Za-z]/g, '').length > 3)
+  );
 }
-const SMALL = new Set(['and', 'or', 'of', 'the', 'in', 'for', 'at', 'to', 'a', 'an', 'on', 'with', 'by']);
+const SMALL = new Set([
+  'and',
+  'or',
+  'of',
+  'the',
+  'in',
+  'for',
+  'at',
+  'to',
+  'a',
+  'an',
+  'on',
+  'with',
+  'by',
+]);
 /** "TOTAL ADMIN ACADEMY" -> "Total Admin Academy", "ORT SINGALOVSKI" -> "ORT Singalovski": short words stay as acronyms, small words lowercase. */
 export function titleCase(s: string): string {
   let first = true;
   return s.replace(/[A-Za-z][A-Za-z']*/g, (w, at: number, all: string) => {
     const lower = w.toLowerCase();
     const joined = all[at - 1] === '-';
-    const out = !first && !joined && SMALL.has(lower) ? lower : w.length <= 3 && w === w.toUpperCase() && !joined ? w : lower.charAt(0).toUpperCase() + lower.slice(1);
+    const out =
+      !first && !joined && SMALL.has(lower)
+        ? lower
+        : w.length <= 3 && w === w.toUpperCase() && !joined
+          ? w
+          : lower.charAt(0).toUpperCase() + lower.slice(1);
     first = false;
     return out;
   });
@@ -32,18 +60,62 @@ export function titleCase(s: string): string {
 
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */
 const CONTRACTIONS: Record<string, string> = {
-  "i'm": 'I am', "you're": 'you are', "we're": 'we are', "they're": 'they are', "it's": 'it is', "that's": 'that is', "there's": 'there is', "here's": 'here is', "what's": 'what is', "who's": 'who is', "he's": 'he is', "she's": 'she is',
-  "i've": 'I have', "you've": 'you have', "we've": 'we have', "they've": 'they have',
-  "i'd": 'I would', "you'd": 'you would', "he'd": 'he would', "she'd": 'she would', "we'd": 'we would', "they'd": 'they would', "it'd": 'it would',
-  "i'll": 'I will', "you'll": 'you will', "he'll": 'he will', "she'll": 'she will', "we'll": 'we will', "they'll": 'they will', "it'll": 'it will',
-  "can't": 'cannot', "won't": 'will not', "don't": 'do not', "doesn't": 'does not', "didn't": 'did not', "isn't": 'is not', "aren't": 'are not', "wasn't": 'was not', "weren't": 'were not',
-  "haven't": 'have not', "hasn't": 'has not', "hadn't": 'had not', "couldn't": 'could not', "shouldn't": 'should not', "wouldn't": 'would not', "mustn't": 'must not', "needn't": 'need not', "let's": 'let us',
+  "i'm": 'I am',
+  "you're": 'you are',
+  "we're": 'we are',
+  "they're": 'they are',
+  "it's": 'it is',
+  "that's": 'that is',
+  "there's": 'there is',
+  "here's": 'here is',
+  "what's": 'what is',
+  "who's": 'who is',
+  "he's": 'he is',
+  "she's": 'she is',
+  "i've": 'I have',
+  "you've": 'you have',
+  "we've": 'we have',
+  "they've": 'they have',
+  "i'd": 'I would',
+  "you'd": 'you would',
+  "he'd": 'he would',
+  "she'd": 'she would',
+  "we'd": 'we would',
+  "they'd": 'they would',
+  "it'd": 'it would',
+  "i'll": 'I will',
+  "you'll": 'you will',
+  "he'll": 'he will',
+  "she'll": 'she will',
+  "we'll": 'we will',
+  "they'll": 'they will',
+  "it'll": 'it will',
+  "can't": 'cannot',
+  "won't": 'will not',
+  "don't": 'do not',
+  "doesn't": 'does not',
+  "didn't": 'did not',
+  "isn't": 'is not',
+  "aren't": 'are not',
+  "wasn't": 'was not',
+  "weren't": 'were not',
+  "haven't": 'have not',
+  "hasn't": 'has not',
+  "hadn't": 'had not',
+  "couldn't": 'could not',
+  "shouldn't": 'should not',
+  "wouldn't": 'would not',
+  "mustn't": 'must not',
+  "needn't": 'need not',
+  "let's": 'let us',
 };
 const CONTRACTION_RE = /\b([A-Za-z]+)['’‘ʼ`´׳](m|re|s|ve|d|ll|t)\b/g;
 const APOS = /['’‘ʼ`´׳]/;
 /** Only real contractions; possessives such as "company's" are left alone. */
 export function findContractions(text: string): string[] {
-  return [...text.matchAll(CONTRACTION_RE)].map((m) => m[0]).filter((w) => CONTRACTIONS[w.toLowerCase().replace(APOS, "'")]);
+  return [...text.matchAll(CONTRACTION_RE)]
+    .map((m) => m[0])
+    .filter((w) => CONTRACTIONS[w.toLowerCase().replace(APOS, "'")]);
 }
 export function expandContractions(text: string): string {
   return text.replace(CONTRACTION_RE, (w) => {
