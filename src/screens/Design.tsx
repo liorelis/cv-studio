@@ -1,0 +1,157 @@
+import { useRef, useState } from 'react';
+import { useT } from '../i18n';
+import type { FontId, Spacing, TemplateId } from '../model/types';
+import { backupJSON } from '../model/store';
+import { canPrint, printPage, safeFileName, saveFile } from '../platform';
+import { CV_CSS, CV_FONTS, COLOR_PRESETS, FONT_LABEL, FONT_STACK, TEMPLATE_LOOK, accentOf, contrastOnWhite, headingsBeside } from '../render/cvStyles';
+import { buildDocx } from '../render/docx';
+import { Card, Choice, ScreenHead, Seg, StepNav, useApp } from '../ui/controls';
+import { Findings, useFindings } from '../ui/Findings';
+import { OnePage } from '../ui/OnePage';
+import { Preview } from '../ui/Preview';
+import { SectionOrder } from '../ui/SectionOrder';
+import { Feedback } from '../ui/Feedback';
+import { trackUsage } from '../usage';
+import { NextImprovements } from '../ui/NextImprovements';
+
+const FONTS: FontId[] = ['assistant', 'heebo', 'rubik', 'frank', 'arial'];
+
+/** Square-crops and shrinks a photo so it stays small enough for local drafts and exports. */
+async function squarePhoto(file: File): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; });
+    const side = Math.min(img.naturalWidth, img.naturalHeight);
+    const size = Math.min(360, side);
+    const canvas = document.createElement('canvas');
+    canvas.width = size; canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no-canvas');
+    ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, size, size);
+    return canvas.toDataURL('image/jpeg', 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+
+export function Design({ guided = false }: { guided?: boolean }) {
+  const { p, update, go, toast } = useApp();
+  const t = useT();
+  const findings = useFindings();
+  const high = findings.filter((f) => f.sev === 'high').length;
+  const [busy, setBusy] = useState(false);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const base = `${safeFileName(p.personal.name || 'CV', 40)} ${p.cvLang === 'he' ? 'קורות חיים' : 'CV'}`;
+  // Downloading is never blocked, but an empty CV gets a clear warning first.
+  const noName = !p.personal.name.trim();
+  const noContent = !p.summary.trim() && !p.experience.some((e) => e.show && (e.title.trim() || e.org.trim())) && !p.education.some((e) => e.show && (e.title.trim() || e.institution.trim())) && !p.skills.length;
+
+  const report = (r: string) => {
+    if (r === 'failed') toast(t('לא ניתן לשמור קבצים בתצוגה הזו', 'Files can\'t be saved in this view'));
+  };
+  const pdf = async () => {
+    trackUsage('export_pdf');
+    if (canPrint()) { printPage(); return; }
+    // Inside the Claude preview the print dialog is blocked: hand over a print-ready page instead.
+    const html = `<!doctype html><html lang="${p.cvLang}" dir="${p.cvLang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${base}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap">
+<style>@page{size:A4;margin:14mm 15mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
+<body><p class="hint">${p.uiLang === 'he' ? 'לשמירה כ-PDF: Ctrl+P (במק Cmd+P) ← יעד: שמירה כ-PDF. ההערה הזו לא תודפס.' : 'To save as PDF: Ctrl+P (Cmd+P on Mac) → Destination: Save as PDF. This note won\'t print.'}</p>${document.querySelector('.print-root .cv-doc')?.outerHTML ?? ''}</body></html>`;
+    report(await saveFile(`${base} (print).html`, html, 'text/html'));
+  };
+  const docx = async () => {
+    trackUsage('export_word');
+    setBusy(true);
+    try {
+      const result = await saveFile(`${base}.docx`, await buildDocx(p));
+      report(result);
+    } catch { toast(t('לא הצלחנו ליצור את הקובץ. נסו שוב.', 'Could not create the file. Please try again.')); } finally { setBusy(false); }
+  };
+
+  return (
+    <div className="stack">
+      <ScreenHead title={t('עיצוב וייצוא', 'Design and export')} lead={t('בחרו מראה, בדקו בתצוגה המקדימה, והורידו.', 'Pick a look, check the preview, and download.')} />
+      {!guided && <NextImprovements />}
+      <div className="split">
+        <div className="stack">
+          <OnePage />
+          <Card title={t('הורדה', 'Download')} helpKey="export">
+            <p className="muted">{t('בדיקה אחרונה לפני שקורות החיים יוצאים לעולם.','One last look before your CV heads out into the world.')}</p>
+            {(noName || noContent) && <div className="note empty-warning" role="status"><b>{noName && noContent ? t('קורות החיים עדיין ריקים.', 'Your CV is still empty.') : noName ? t('בקורות החיים עדיין אין שם.', 'Your CV has no name yet.') : t('בקורות החיים עדיין אין ניסיון, השכלה או כישורים.', 'Your CV has no experience, education or skills yet.')}</b> {t('אפשר להוריד בכל זאת, אבל כדאי להשלים לפני ששולחים למעסיק.', 'You can still download it, but complete it before sending it to an employer.')}<div className="row">{noName && <button type="button" className="btn small" onClick={() => go(2, 'f-name')}>{t('הוספת שם', 'Add your name')}</button>}{noContent && <button type="button" className="btn small" onClick={() => go(3)}>{t('הוספת ניסיון', 'Add experience')}</button>}</div></div>}
+            {high > 0 && <p className="note review-left">{t('יש עוד כמה המלצות בשלב הבדיקה שאפשר לעבור עליהן. אפשר גם להוריד כבר עכשיו.', 'There are a few more suggestions in Review you may want to check. You can also download now.')} {p.guide && <button type="button" className="text-button" onClick={() => update((d) => { d.guide = { ...(d.guide as NonNullable<typeof d.guide>), stage: 6, question: 'review', item: '', edu: '' }; d.step = 5; })}>{t('לעבור לבדיקה', 'Go to Review')}</button>}</p>}
+            <div className="row">
+              <button type="button" className="btn primary" onClick={pdf}>{t('הורדה כ-PDF', 'Download PDF')}</button>
+              <button type="button" className="btn" disabled={busy} onClick={docx}>{t('הורדה כ-Word', 'Download Word')}</button>
+              <button type="button" className="btn ghost" onClick={async () => report(await saveFile(`${safeFileName(p.personal.name || 'cv', 40)}-backup.json`, backupJSON(p), 'application/json'))}>{t('גיבוי לקובץ', 'Backup file')}</button>
+            </div>
+            <details className="print-help"><summary>{t('איך שומרים PDF?', 'How do I save a PDF?')}</summary><p className="muted">{canPrint()
+              ? t('בלחיצה על PDF ייפתח חלון הדפסה. ביעד בוחרים „שמירה כ־PDF” ולוחצים „שמירה”. אם מופיעים תאריך או כתובת אתר בשולי הדף, מבטלים את „כותרות עליונות ותחתונות”. מעדיפים בלי חלון הדפסה? הורדה כ־Word נותנת קובץ מוכן בלחיצה.', 'PDF opens a print window. Set the destination to “Save as PDF” and press Save. If a date or web address appears in the margins, turn off “Headers and footers”. Prefer no print window? Download Word for a ready file in one click.')
+              : t('בתצוגה הזו חלון ההדפסה חסום, לכן תקבלו קובץ מוכן להדפסה. פתחו אותו בדפדפן ושמרו כ-PDF.', 'Printing is blocked in this view, so you get a print-ready file. Open it in a browser and save as PDF.')}</p></details>
+          </Card>
+          <Card title={t('תבנית', 'Template')} helpKey="template">
+            <div className="choices">
+              {(['modern', 'classic', 'minimal', 'sidebar'] as TemplateId[]).map((k) => (
+                <Choice key={k} on={p.design.template === k} onClick={() => update((d) => { d.design.template = k; })}>
+                  <span><i className="ink-dot" style={{ background: TEMPLATE_LOOK[k].accent }} aria-hidden="true" />{k === 'classic' ? 'Classic Professional' : k === 'modern' ? 'Modern Minimal' : k === 'sidebar' ? 'Side Headings' : 'Elegant Editorial'}</span>
+                  <small>{k === 'classic' ? t('רשמי, כותרות בנייבי, Arial', 'Formal, navy headings, Arial') : k === 'modern' ? t('נקי ועדכני, כחול כהה, Aptos', 'Clean and current, dark blue, Aptos') : k === 'sidebar' ? t('כותרות בטור צדדי, קווים מפרידים, Calibri', 'Headings in a side column, dividing lines, Calibri') : t('אלגנטי, בורדו וטיפוגרפיה בולטת, Georgia', 'Elegant, burgundy, distinctive serif type, Georgia')}</small>
+                </Choice>
+              ))}
+            </div>
+            <div className="row heads-toggle" role="group" aria-label={t('מיקום הכותרות', 'Heading position')}>
+              <span>{t('מיקום הכותרות:', 'Headings:')}</span>
+              <button type="button" className="btn small" aria-pressed={!headingsBeside(p.design)} onClick={() => update((d) => { d.design.headings = 'top'; })}>{t('מעל החלקים', 'Above sections')}</button>
+              <button type="button" className="btn small" aria-pressed={headingsBeside(p.design)} onClick={() => update((d) => { d.design.headings = 'side'; })}>{t('בצד', 'Beside')}</button>
+            </div>
+          </Card>
+          <Card title={t('צבע', 'Colour')}>
+            <div className="swatches" role="group" aria-label={t('צבע לשם, לכותרות ולקווים', 'Colour for name, headings and lines')}>
+              {COLOR_PRESETS.map((c) => <button type="button" key={c} className="swatch" style={{ background: c }} aria-pressed={accentOf(p.design).toUpperCase() === c} aria-label={c} title={c} onClick={() => update((d) => { d.design.color = c; })} />)}
+              <label className="swatch swatch-custom" title={t('צבע משלכם', 'Your own colour')}><span className="sr">{t('צבע משלכם', 'Your own colour')}</span><input type="color" value={accentOf(p.design)} onChange={(e) => { const v = e.target.value.toUpperCase(); update((d) => { d.design.color = v; }); }} /></label>
+            </div>
+            <p className="muted">{t('הצבע חל על השם, הכותרות והקווים. הטקסט עצמו נשאר שחור.', 'The colour applies to your name, headings and lines. Body text stays black.')} {p.design.color && <button type="button" className="text-button" onClick={() => update((d) => { delete d.design.color; })}>{t('חזרה לצבע של התבנית', 'Back to the template colour')}</button>}</p>
+            {contrastOnWhite(accentOf(p.design)) < 4.5 && <p className="note" role="status">{t('הצבע בהיר, ועלול להיות קשה לקריאה או להדפסה. כדאי לבחור גוון כהה יותר.', 'This colour is light and may be hard to read or print. Consider a darker shade.')}</p>}
+          </Card>
+
+          {!guided && (
+          <Card title={t('גופן', 'Font')} helpKey="font">
+            <div className="choices">
+              {(guided ? [...CV_FONTS] as FontId[] : FONTS).map((f) => (
+                <Choice key={f} on={p.design.font === f} onClick={() => update((d) => { d.design.font = f; })}>
+                  <span style={{ fontFamily: FONT_STACK[f], fontSize: 17 }}>{FONT_LABEL[f]}</span>
+                  <small style={{ fontFamily: FONT_STACK[f] }}>{t('קורות חיים · Curriculum Vitae', 'Curriculum Vitae · קורות חיים')}</small>
+                </Choice>
+              ))}
+            </div>
+            <p className="muted">{t('שלושת הגופנים מותקנים כמעט בכל מחשב עם Office, ולכן קובץ ה-Word נראה אצל המגייסת כמו אצלכם. Aptos ו-Calibri עשויים להיראות קצת אחרת בתצוגה המקדימה אם הם לא מותקנים בדפדפן.', 'All three fonts come with almost every Office install, so the Word file looks the same for the recruiter. Aptos and Calibri may look slightly different in the preview if your browser lacks them.')}</p>
+          </Card>
+          )}
+
+          <Card title={t('ריווח', 'Spacing')} helpKey="spacing">
+            <div id="design-spacing">
+              <Seg label={t('ריווח', 'Spacing')} value={p.design.spacing} onChange={(v: Spacing) => update((d) => { d.design.spacing = v; })}
+                options={[{ id: 'compact', label: t('צפוף', 'Compact') }, { id: 'normal', label: t('רגיל', 'Normal') }, { id: 'airy', label: t('מרווח', 'Airy') }]} />
+            </div>
+          </Card>
+          {!guided && <Card title={t('סדר החלקים ומה להציג', 'Section order and visibility')} helpKey="order"><SectionOrder /></Card>}
+          <details className="more-options"><summary>{t('אפשרויות נוספות: תמונה ומשוב', 'More options: photo and feedback')}</summary>
+          <Card title={t('תמונה (לא חובה)', 'Photo (optional)')}>
+            <p className="muted">{t('בישראל לא מומלץ להוסיף תמונה לקורות החיים. היא תופסת מקום, ועלולה להסיט את תשומת הלב מהניסיון שלכם. כדאי להוסיף רק אם המשרה מבקשת במפורש, למשל בחלק מההתמחויות.', 'In Israel a CV photo is not recommended. It takes space and can draw attention away from your experience. Add one only if the job explicitly asks for it, as some internships do.')}</p>
+            <div className="row photo-row">
+              {p.personal.photo && <img className="photo-thumb" src={p.personal.photo} alt={t('התמונה שבחרתם', 'Your chosen photo')} />}
+              <button type="button" className="btn" onClick={() => photoInput.current?.click()}>{p.personal.photo ? t('החלפת התמונה', 'Replace photo') : t('הוספת תמונה בכל זאת', 'Add a photo anyway')}</button>
+              {p.personal.photo && <button type="button" className="btn ghost" onClick={() => update((d) => { delete d.personal.photo; })}>{t('הסרת התמונה', 'Remove photo')}</button>}
+              <input ref={photoInput} hidden type="file" accept="image/*" onChange={async (e) => { const f = e.target.files?.[0]; e.target.value = ''; if (!f) return; try { const photo = await squarePhoto(f); update((d) => { d.personal.photo = photo; }); } catch { toast(t('לא הצלחנו לקרוא את התמונה. נסו קובץ JPG או PNG.', 'We could not read that image. Try a JPG or PNG file.')); } }} />
+            </div>
+            <p className="muted">{t('התמונה נחתכת לריבוע ונשמרת רק במכשיר שלכם.', 'The photo is cropped to a square and saved only on your device.')}</p>
+          </Card>
+          <Feedback />
+          </details>
+          {!guided && <StepNav back={() => go(5)} backLabel={t('חזרה לעריכה', 'Back to editing')} nextLabel="" />}
+        </div>
+        <div className="sticky-side" hidden={guided}>
+          <Card><Preview /></Card>
+          <Card><Findings /></Card>
+        </div>
+      </div>
+    </div>
+  );
+}

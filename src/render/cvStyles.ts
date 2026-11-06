@@ -1,0 +1,173 @@
+// CV document styles. Kept as a string so the same CSS is used for the on-screen
+// preview, the browser's print-to-PDF, and the standalone HTML export.
+
+import type { FontId, Spacing } from '../model/types';
+
+export const FONT_STACK: Record<FontId, string> = {
+  assistant: "'Assistant', Arial, Helvetica, sans-serif",
+  heebo: "'Heebo', Arial, Helvetica, sans-serif",
+  rubik: "'Rubik', Arial, Helvetica, sans-serif",
+  frank: "'Frank Ruhl Libre', 'Times New Roman', serif",
+  arial: 'Arial, Helvetica, sans-serif',
+  // Office fonts: Word uses them directly; the browser preview/PDF falls back to a metric-compatible font when missing.
+  aptos: "Aptos, 'Aptos Display', Calibri, Carlito, Arial, sans-serif",
+  calibri: 'Calibri, Carlito, Arial, sans-serif',
+};
+export const FONT_LABEL: Record<FontId, string> = {
+  assistant: 'Assistant', heebo: 'Heebo', rubik: 'Rubik', frank: 'Frank Ruhl Libre', arial: 'Arial', aptos: 'Aptos', calibri: 'Calibri',
+};
+export const SPACING_SCALE: Record<Spacing, number> = { compact: 0.78, normal: 1, airy: 1.25 };
+
+/** The three styles: each template sets its own colour and font, used by preview, PDF and Word alike. */
+export const TEMPLATE_LOOK = {
+  classic: { accent: '#1B365D', font: 'Arial, Helvetica, sans-serif', word: 'Arial' },
+  modern: { accent: '#1F4E79', font: "Aptos, Calibri, 'Segoe UI', Arial, sans-serif", word: 'Aptos' },
+  minimal: { accent: '#6B1D2F', font: "Georgia, 'Times New Roman', serif", word: 'Georgia' },
+  sidebar: { accent: '#1A3F7A', font: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif", word: 'Calibri' },
+} as const;
+/** The colour actually used: the person's choice, otherwise the template's. */
+export const accentOf = (d: { template: keyof typeof TEMPLATE_LOOK; color?: string }) => (d.color && /^#[0-9a-fA-F]{6}$/.test(d.color) ? d.color : (TEMPLATE_LOOK[d.template] ?? TEMPLATE_LOOK.classic).accent);
+/** Headings in a side column: chosen explicitly, or the Side Headings template's default. */
+export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' }) => (d.headings ? d.headings === 'side' : d.template === 'sidebar');
+/** Side Headings: the heading column is as wide as the longest word in the headings (11pt bold), so the text starts right after it. */
+export function sideColumnPt(labels: string[], fit = 1): number {
+  const w = (ch: string) => (/[A-Z0-9]/.test(ch) ? 0.66 : /[\u0590-\u05FF]/.test(ch) ? 0.6 : /[a-z]/.test(ch) ? 0.6 : 0.4);
+  const longest = Math.max(0, ...labels.flatMap((l) => l.toUpperCase().split(/\s+/)).map((word) => [...word].reduce((a, ch) => a + w(ch), 0)));
+  return Math.round(Math.min(150, Math.max(58, longest * 11 * fit + 6)));
+}
+/** Ready colours for the design step; all dark enough to read on white. */
+export const COLOR_PRESETS = ['#1B365D', '#007ACC', '#6B1D2F', '#000000', '#2E4A62', '#1D6B6B', '#2F5D3A', '#5F5389'];
+/** Contrast against white (WCAG), for a gentle warning on very light colours. */
+export function contrastOnWhite(hex: string): number { const c = [1, 3, 5].map((i) => { const v = parseInt(hex.slice(i, i + 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); const L = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; return 1.05 / (L + 0.05); }
+/** Name and heading colours offered in the design step. */
+export const INK = { black: '#000000', bluegray: '#2E4A62' } as const;
+/** Fonts offered in the design step: safe on any computer that opens the Word file. */
+export const CV_FONTS = ['arial', 'aptos', 'calibri'] as const;
+export const ACCENTS = ['#1F3A5F', '#1D6B6B', '#7A2E3A', '#2F5D3A', '#3A3F45', '#8A5A12'];
+
+const CV_CSS_RAW = `
+.cv-doc{font-family:var(--cv-font);color:#000;background:#fff;font-size:var(--cv-body,11pt);line-height:1.42;padding:14mm 15mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cv-doc *{box-sizing:border-box}
+.cv-doc a{color:inherit;text-decoration:none}
+.cv-head{margin-bottom:calc(10pt*var(--s))}
+.cv-name{font-size:var(--cv-name,22pt);font-weight:700;line-height:1.12;margin:0}
+.cv-target{font-size:12.5pt;color:#4f4f4f;margin-top:2pt}
+.cv-contact{font-size:9.5pt;margin-top:6pt;display:flex;flex-wrap:wrap;gap:2pt 0;color:#2b2b2b}
+.cv-sep{color:#9aa3ac;padding:0 7pt}
+.cv-sec{margin-top:calc(12pt*var(--s))}
+.cv-sec>h2{font-size:var(--cv-h,10.5pt);font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin:0 0 calc(6pt*var(--s));padding-bottom:2pt;break-after:avoid;page-break-after:avoid}
+.cv-item{margin-bottom:calc(8pt*var(--s))}
+.cv-item-head,.cv-company-name{break-after:avoid;page-break-after:avoid}
+.cv-doc li,.cv-note{break-inside:avoid;page-break-inside:avoid}
+.cv-doc li:last-child:not(:first-child){break-before:avoid;page-break-before:avoid}
+.cv-item:last-child{margin-bottom:0}
+.cv-item-head{display:flex;justify-content:space-between;align-items:baseline;gap:12pt}
+.cv-item-title{min-width:0}
+.cv-company-name{font:inherit;font-weight:700;margin:9pt 0 5pt;break-after:avoid}
+.cv-company-group>.cv-item{padding-inline-start:10pt;border-inline-start:1pt solid #d6d6d6}
+/* Role title first, dates at the far end of the same line: the usual CV layout, no gap in the middle */
+.cv-work-head{justify-content:space-between;gap:12pt}
+.cv-doc .cv-work-head .cv-dates{order:2;flex:0 0 auto;color:#111}
+.cv-work-head .cv-item-title{order:1;flex:1}
+.cv-item-title b{font-weight:700}
+.cv-dates{white-space:nowrap;color:#5c5c5c;font-size:9.5pt;font-variant-numeric:tabular-nums}
+.cv-doc ul{margin:calc(3pt*var(--s)) 0 0;padding-inline-start:1.15em}
+.cv-doc li{margin-bottom:calc(2pt*var(--s))}
+.cv-doc p{margin:0}
+.cv-note{color:#3c3c3c;margin-top:1pt}
+.cv-skills-groups{display:block}
+.cv-doc p.cv-skill-group{line-height:1.5;overflow-wrap:anywhere}
+.cv-doc p.cv-skill-group+p.cv-skill-group{margin-top:5pt}
+.cv-skill-group strong{font-weight:700}
+.cv-inline{display:flex;flex-wrap:wrap;gap:2pt 0}
+.cv-placeholder{color:#b5b5b5}
+
+.cv-doc.classic .cv-head{text-align:center}
+.cv-doc.classic .cv-contact{justify-content:center}
+.cv-doc.classic .cv-sec>h2{border-bottom:1px solid var(--cv-accent);color:var(--cv-accent)}
+.cv-doc.classic .cv-name{color:var(--cv-accent)}
+.cv-doc.classic .cv-name{letter-spacing:.01em}
+
+.cv-doc.modern{color:#1d1d1f;line-height:1.4;orphans:3;widows:3}
+/* Header: the name leads; one hairline under the header, nothing else decorative. */
+.cv-doc.modern .cv-head{border-bottom:.75pt solid #cfd5dc;padding-bottom:calc(8pt*var(--s));margin-bottom:calc(12pt*var(--s))}
+.cv-doc.modern .cv-name{color:var(--cv-name-color,#111827);font-size:var(--cv-name,24pt);font-weight:700;letter-spacing:-.01em;line-height:1.08}
+.cv-doc.modern .cv-target{font-size:12pt;color:var(--cv-accent);font-weight:600;margin-top:3pt}
+.cv-doc.modern .cv-contact{font-size:9.5pt;color:#4b5563;margin-top:5pt}
+.cv-doc.modern .cv-sep{color:#b8c0ca;padding:0 6pt}
+/* Sections: weight, size and colour carry the hierarchy. */
+.cv-doc.modern .cv-sec{margin-top:calc(14pt*var(--s))}
+.cv-doc.modern .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);font-weight:700;letter-spacing:.09em;margin-bottom:calc(6pt*var(--s));padding-bottom:0}
+/* Roles: organisation bold, role clear but lighter, dates grey at the far end. */
+.cv-doc.modern .cv-item{margin-bottom:calc(9pt*var(--s))}
+.cv-doc.modern .cv-item-title b{font-weight:400;color:#1d1d1f}
+.cv-doc.modern .cv-org{font-weight:700;color:#111827}
+.cv-doc.modern .cv-dash{color:#9aa3ad}
+.cv-doc.modern .cv-role{font-weight:600;color:#1f2937}
+.cv-doc.modern .cv-doc .cv-dates,.cv-doc.modern .cv-dates,.cv-doc.modern .cv-work-head .cv-dates{color:#6b7280;font-size:9.5pt}
+.cv-doc.modern .cv-note{color:#4b5563}
+.cv-doc.modern ul{margin-top:calc(3pt*var(--s))}
+.cv-doc.modern li{margin-bottom:calc(1.5pt*var(--s))}
+/* Several roles at one company: company once, roles stacked under it to show progression. */
+.cv-doc.modern .cv-company-name{font-size:11pt;color:#111827;margin:calc(9pt*var(--s)) 0 calc(4pt*var(--s))}
+.cv-doc.modern .cv-company-group>.cv-item{border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 30%,#fff);padding-inline-start:9pt;margin-bottom:calc(6pt*var(--s))}
+/* Education: degree, institution, dates and details clearly apart. */
+.cv-doc.modern .cv-sec-education .cv-item-title>span{color:#374151}
+/* Skills: compact category lines, readable lists. */
+.cv-doc.modern p.cv-skill-group{line-height:1.45}
+.cv-doc.modern p.cv-skill-group strong{color:#111827}
+.cv-doc.modern p.cv-skill-group+p.cv-skill-group{margin-top:3pt}
+/* Page breaks: a role keeps its first two lines; short sections stay whole; no line split across pages. */
+.cv-doc.modern .cv-item ul li:nth-child(2){break-before:avoid;page-break-before:avoid}
+.cv-doc.modern .cv-sec-summary,.cv-doc.modern .cv-sec-skills,.cv-doc.modern .cv-sec-languages,.cv-doc.modern .cv-sec-extra{break-inside:avoid;page-break-inside:avoid}
+.cv-doc.modern .cv-company-name{break-after:avoid;page-break-after:avoid}
+
+.cv-doc.minimal .cv-head{margin-bottom:20pt;text-align:start}
+.cv-doc.minimal .cv-sec{margin-top:20pt}
+.cv-doc.minimal .cv-name{color:var(--cv-accent);font-size:var(--cv-name,26pt);font-weight:700;letter-spacing:.01em}
+.cv-doc.minimal .cv-sec>h2{border:0;border-bottom:.5pt solid var(--cv-accent);color:var(--cv-accent);letter-spacing:.14em;font-weight:700}
+.cv-doc.minimal .cv-dates{font-style:italic}
+.cv-doc.minimal .cv-item{margin-bottom:12pt}
+.cv-doc li.hl-star{list-style:none}
+.cv-doc li.hl-star::before{content:'✦';color:var(--cv-accent);display:inline-block;width:1.15em;margin-inline-start:-1.15em;font-size:.85em;speak:never}
+.cv-doc li.hl-bar{border-inline-start:2pt solid var(--cv-accent);padding-inline-start:5pt}
+.cv-doc li.hl-tint{background:color-mix(in srgb,var(--cv-accent) 9%,#fff);border-radius:2pt;padding-inline:3pt}
+.cv-doc li.hl-semibold{font-weight:600}
+.cv-doc li.hl-color{color:var(--cv-accent)}
+.cv-doc li.hl-underline>span{text-decoration:underline;text-underline-offset:2pt;text-decoration-thickness:.6pt}
+/* Side headings: heading in a narrow column beside its content, thick rule under the header, thin rules between sections */
+.cv-doc.sidebar{font-size:var(--cv-body,10.5pt);line-height:1.3}
+.cv-doc.sidebar .cv-head{border-bottom:2.5pt solid var(--cv-accent);padding-bottom:calc(6pt*var(--s));margin-bottom:0}
+.cv-doc.sidebar .cv-name{color:var(--cv-accent);font-size:var(--cv-name,26pt);font-weight:700;letter-spacing:-.01em;line-height:1.05}
+.cv-doc.sidebar .cv-target{color:#1f1f1f;font-weight:700;font-size:12pt;margin-top:3pt}
+.cv-doc.sidebar .cv-contact{font-size:10pt;color:#1f1f1f;margin-top:4pt}
+.cv-doc.sidebar .cv-sep{padding:0 6pt;color:#1f1f1f}
+.cv-doc.sidebar .cv-sep::after{content:'|'}.cv-doc.sidebar .cv-sep{font-size:0}.cv-doc.sidebar .cv-sep::after{font-size:10pt}
+.cv-doc.sidebar .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:0;line-height:1.15}
+.cv-doc.sidebar .cv-dates{font-weight:700;color:#1f1f1f}
+.cv-doc.sidebar .cv-company-group>.cv-item{border:0;padding:0}
+.cv-doc.sidebar .cv-item{margin-bottom:calc(5pt*var(--s))}.cv-doc.sidebar .cv-company-name{margin:0 0 3pt}.cv-doc.sidebar li{margin-bottom:1pt}
+.cv-doc.sidebar:not(.heads-side) .cv-sec{margin-top:0;border-top:.75pt solid var(--cv-accent);padding:calc(6pt*var(--s)) 0}
+.cv-doc.sidebar:not(.heads-side) .cv-head+.cv-sec{border-top:0}
+.cv-doc.sidebar:not(.heads-side) .cv-sec>h2{border:0;padding:0;margin:0 0 calc(4pt*var(--s))}
+/* Headings beside the sections, any template: one grid, the heading column as wide as the longest heading word */
+.cv-doc.heads-side{display:grid;grid-template-columns:min-content 1fr;align-content:start}
+.cv-doc.heads-side>.cv-head{grid-column:1/-1}
+.cv-doc.heads-side .cv-sec{display:contents}
+.cv-doc.heads-side .cv-sec>h2,.cv-doc.heads-side .cv-sec-body{border:0;border-top:.75pt solid var(--cv-accent);padding-top:calc(6pt*var(--s));padding-bottom:calc(6pt*var(--s));margin:0}
+.cv-doc.heads-side .cv-sec>h2{grid-column:1;align-self:start;padding-inline-end:14pt;padding-inline-start:0;break-after:auto;page-break-after:auto}
+.cv-doc.heads-side .cv-sec-body{grid-column:2;min-width:0}
+.cv-doc.heads-side .cv-head+.cv-sec>h2,.cv-doc.heads-side .cv-head+.cv-sec>.cv-sec-body{border-top:0}
+.cv-doc.heads-side .cv-sec>.cv-editing-tag{display:none}
+.cv-doc.heads-side .cv-sec.cv-editing>.cv-sec-body{background:#F6F3FB;outline:2px solid #5F5389;outline-offset:3pt;border-radius:3pt}
+.cv-doc.has-ink .cv-name,.cv-doc.has-ink .cv-sec>h2{color:var(--cv-ink)}
+.cv-doc.has-ink.classic .cv-sec>h2{border-bottom-color:var(--cv-ink)}
+.cv-doc.has-ink.modern .cv-head{border-bottom-color:var(--cv-ink)}
+@media(prefers-reduced-motion:no-preference){.cv-doc li{animation:cv-line-in .25s ease-out}@keyframes cv-line-in{from{opacity:.3;transform:translateY(3px)}to{opacity:1;transform:none}}}
+.cv-doc .cv-head.has-photo{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14pt;align-items:center;text-align:start}
+.cv-doc .cv-head.has-photo>*:not(.cv-photo){grid-column:2}
+.cv-photo{grid-column:1;grid-row:1/span 4;width:2.6cm;height:2.6cm;object-fit:cover;border-radius:4pt;display:block}
+`;
+/** Fit to one page: every text size in pt is scaled by --f (1 unless the person asked to fit). */
+export const CV_CSS = CV_CSS_RAW.replace(/font-size:([^;}]*\dpt[^;}]*)/g, (_m, v: string) => `font-size:calc((${v}) * var(--f,1))`);
+

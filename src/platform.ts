@@ -1,0 +1,60 @@
+// File saving and printing. On the real site these are plain browser features.
+// When the app runs inside a Claude artifact preview, the frame blocks direct
+// downloads and the print dialog, so we route saves through the artifact's
+// downloads capability instead. Nothing else in the app knows about this.
+
+interface ClaudeRuntime {
+  use: (name: string) => Promise<unknown>;
+}
+interface Downloads {
+  save: (r: { filename: string; data: Blob | string }) => Promise<unknown>;
+}
+
+const claude = (): ClaudeRuntime | undefined => (globalThis as unknown as { claude?: ClaudeRuntime }).claude;
+
+export const inArtifact = (): boolean => typeof claude()?.use === 'function';
+export const canPrint = (): boolean => !inArtifact();
+
+export type SaveResult = 'saved' | 'declined' | 'failed';
+
+export async function saveFile(filename: string, data: Blob | string, mime = 'application/octet-stream'): Promise<SaveResult> {
+  const c = claude();
+  if (c?.use) {
+    try {
+      const d = (await c.use('downloads')) as Downloads | null;
+      if (!d) return 'failed';
+      await d.save({ filename, data });
+      return 'saved';
+    } catch (e) {
+      return (e as { code?: string })?.code === 'declined' ? 'declined' : 'failed';
+    }
+  }
+  try {
+    const blob = typeof data === 'string' ? new Blob([data], { type: mime }) : data;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    return 'saved';
+  } catch {
+    return 'failed';
+  }
+}
+
+export function printPage(): void {
+  window.print();
+}
+
+/** A file name without characters systems reject, at most `max` characters, cut between words when possible
+ * (60 Hebrew characters stay far below the 255-byte limit of macOS and Windows). */
+export function safeFileName(s: string, max = 60): string {
+  const clean = s.replace(/[\\/:*?"<>|]+/g, '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean || 'CV';
+  const cut = clean.slice(0, max + 1);
+  const space = cut.lastIndexOf(' ');
+  return (space > max / 2 ? cut.slice(0, space) : clean.slice(0, max)).trim() || 'CV';
+}

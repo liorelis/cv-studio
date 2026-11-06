@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict';
+import {createElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
+import {newProfile,newExperience,normalizeProfile} from '../src/model/defaults';
+import {companyRoles,newCompanyRole,afterRoleTitle} from '../src/model/company-roles';
+import {CvDocument,visibleExperience} from '../src/render/CvDocument';
+import {docxParts} from '../src/render/docx';
+import {backupJSON,parseBackup} from '../src/model/store';
+const p=newProfile();const current=newExperience('work');Object.assign(current,{org:'Example Company',title:'Team Lead',start:'2024',current:true,companyDescription:'Payment operations'});current.bullets=[{id:'lead',text:'Led a team of 7',source:'user'}];
+const earlier=newCompanyRole(current);Object.assign(earlier,{org:' example   company ',title:'Specialist',start:'2021',end:'2024',current:false});earlier.bullets=[{id:'specialist',text:'Handled over 150 accounts',source:'user'}];
+const other=newExperience('work');Object.assign(other,{org:'Different Company',title:'Analyst',start:'2022',end:'2023'});
+p.experience=[earlier,other,current];const before=JSON.stringify(p);const groups=companyRoles(p.experience);
+assert.equal(groups.length,2);assert.deepEqual(groups[0].items.map(x=>x.title),['Team Lead','Specialist']);assert.equal(groups[1].name,'Different Company');assert.equal(JSON.stringify(p),before);
+const next=newCompanyRole(current);assert.equal(next.org,current.org);assert.equal(next.companyDescription,current.companyDescription);assert.equal(next.title,'');assert.equal(next.start,'');assert.equal(next.end,'');assert.equal(next.bullets.length,0);assert.notEqual(next.id,current.id);assert.deepEqual(next.answers,{});
+assert.equal(afterRoleTitle(next),'start');assert.equal(afterRoleTitle(newExperience('work')),'org');assert.equal(afterRoleTitle({...next,kind:'military'}),'org');
+const unknown1=newExperience('work'),unknown2=newExperience('work');assert.equal(companyRoles([unknown1,unknown2]).length,2);
+assert.equal(companyRoles([current,{...earlier,kind:'volunteer'}]).length,2);assert.equal(companyRoles([current,{...earlier,org:'Example Company Ltd'}]).length,2);
+for(const lang of ['he','en'] as const){p.cvLang=lang;for(const template of ['classic','modern','minimal'] as const){p.design.template=template;
+ const html=renderToStaticMarkup(createElement(CvDocument,{profile:p}));const xml=docxParts(p)['word/document.xml'];
+ for(const output of [html,xml]){assert.equal((output.match(/Example Company/g)||[]).length,1);assert(output.includes('Team Lead'));assert(output.includes('Specialist'));assert(output.includes('Led a team of 7'));assert(output.includes('Handled over 150 accounts'));assert(output.indexOf('Team Lead')<output.indexOf('Specialist'));assert(!output.includes('example   company'));}
+ assert(!xml.includes('<w:tbl>'));assert(html.includes('cv-company-group'));assert(html.includes('2021 - 2024'));assert(html.includes(lang==='he'?'2024 - היום':'2024 - Present'));
+}}
+const restored=parseBackup(backupJSON(p));assert.deepEqual(restored.experience,normalizeProfile(p).experience);
+earlier.show=false;assert.equal(companyRoles(visibleExperience(p,'experience'))[0].items.length,1);
+console.log('PASS company roles: no repeated employer question when known; independent new role; exact-name grouping; dates, bullets, order and backups preserved; hidden roles, unknown employers, 3 templates and both languages');
