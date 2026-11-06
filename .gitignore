@@ -45,7 +45,9 @@ yarn-error.log*
 .DS_Store
 
 # Local tool state and TypeScript build info
-/.openai/
+/.openai/*
+# hosting.json only names the database binding (no secrets); the build needs it
+!/.openai/hosting.json
 /tsconfig.tsbuildinfo
 
 # Private deployment/bootstrap files and local document exports

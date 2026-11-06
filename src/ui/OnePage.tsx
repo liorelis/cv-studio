@@ -263,11 +263,11 @@ export function OnePage() {
         </b>{' '}
         {over <= 3
           ? t(
-              `חסרות רק ${over === 1 ? 'שורה אחת' : `${over} שורות`}.`,
-              `Only ${over} line${over === 1 ? '' : 's'} too many.`,
+              `רק ${over === 1 ? 'שורה אחת גולשת' : `${over} שורות גולשות`} לעמוד השני. מספיק לקצר אותן, לא צריך למלא את כל העמוד.`,
+              `Only ${over} line${over === 1 ? ' spills' : 's spill'} onto page 2. Trim just that; the page does not need to be full.`,
             )
           : t(
-              `כדי להגיע לעמוד אחד צריך לפנות בערך ${over} שורות.`,
+              `כדי שלא יעבור עמוד אחד, צריך לקצר בערך ${over} שורות.`,
               `To fit one page, free up about ${over} lines.`,
             )}
       </p>

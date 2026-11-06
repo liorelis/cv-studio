@@ -290,6 +290,7 @@ function ResumeEditor({ initial, initialSavedAt }: { initial: Profile; initialSa
           </div>
         )}
         <div className="print-root">
+          {profile.design.fit ? <style>{'@media print{@page{size:A4;margin:10mm 11mm}}'}</style> : null}
           <CvDocument profile={profile} />
         </div>
       </AppCtx.Provider>

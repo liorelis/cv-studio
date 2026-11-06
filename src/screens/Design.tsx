@@ -139,7 +139,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
     // Inside the Claude preview the print dialog is blocked: hand over a print-ready page instead.
     const html = `<!doctype html><html lang="${p.cvLang}" dir="${p.cvLang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${base}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap">
-<style>@page{size:A4;margin:14mm 11mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
+<style>@page{size:A4;margin:${p.design.fit ? '10mm' : '14mm'} 11mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
 <body><p class="hint">${p.uiLang === 'he' ? 'לשמירה כ-PDF: Ctrl+P (במק Cmd+P) ← יעד: שמירה כ-PDF. ההערה הזו לא תודפס.' : "To save as PDF: Ctrl+P (Cmd+P on Mac) → Destination: Save as PDF. This note won't print."}</p>${document.querySelector('.print-root .cv-doc')?.outerHTML ?? ''}</body></html>`;
     report(await saveFile(`${base} (print).html`, html, 'text/html'));
   };
