@@ -35,7 +35,7 @@ export function fmtDate(s: string, lang: Lang): string {
 export function dateRange(start: string, end: string, current: boolean, lang: Lang): string {
   const s = start ? fmtDate(start, lang) : '';
   const e = current ? (lang === 'he' ? 'היום' : 'Present') : end ? fmtDate(end, lang) : '';
-  return s && e ? `${s} - ${e}` : s || e;
+  return s && e ? (s === e ? s : `${s} - ${e}`) : s || e;
 }
 
 /** Start date descending, then end date descending. Current is latest only for an equal start.
@@ -77,4 +77,23 @@ export function workYearRange(start:string,end:string,current:boolean,lang:Lang)
  const year=(s:string)=>{const n=ym(s);return valid(n)?String(Math.floor(n/12)):s.match(/(?:19|20)\d{2}/)?.[0]||s};
  const a=year(start),b=current?(lang==='he'?'היום':'Present'):year(end);
  return a&&b?(a===b?a:`${a} - ${b}`):a||b;
+}
+
+/** Work items whose years touch another item's years (one ends the year the next starts, or both sit in one year).
+ * Years alone make those look like they overlap, so they are shown with months when months were entered. */
+export function yearClashIds(items: { id: string; start: string; end: string; current?: boolean }[]): Set<string> {
+  const yr = (s: string) => { const n = ym(s); return valid(n) ? Math.floor(n / 12) : null; };
+  const out = new Set<string>();
+  for (const a of items) for (const b of items) {
+    if (a === b) continue;
+    const aEnd = a.current ? null : yr(a.end), bStart = yr(b.start), bEnd = b.current ? null : yr(b.end);
+    if (aEnd !== null && (aEnd === bStart || aEnd === bEnd)) { out.add(a.id); out.add(b.id); }
+  }
+  return out;
+}
+export const hasMonth = (s: string) => /^\d{4}-\d{1,2}$|^\d{1,2}[/.]\d{4}$/.test(s.trim());
+/** Like workYearRange, with months when both ends carry them. */
+export function workRange(start: string, end: string, current: boolean, lang: Lang, months: boolean): string {
+  if (!months || !hasMonth(start) || (!current && !hasMonth(end))) return workYearRange(start, end, current, lang);
+  return dateRange(start, end, current, lang);
 }

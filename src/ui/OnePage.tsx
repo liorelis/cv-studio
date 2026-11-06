@@ -1,4 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
+
+type Tail = { text: string; item?: string; kind?: string; skills?: boolean };
+/** Lines in the preview whose last row holds only a word or two: shortening them by a few words saves a whole row. */
+function findTails(): Tail[] {
+  // Several previews can be mounted (one may be hidden); measure the one that is laid out.
+  const doc = [...document.querySelectorAll<HTMLElement>('.sheet .cv-doc')].find((d) => d.getBoundingClientRect().width > 0); if (!doc) return [];
+  const out: Tail[] = [];
+  doc.querySelectorAll<HTMLElement>('li, p.cv-skill-group, .cv-sec-summary > p, .cv-sec-summary .cv-sec-body > p').forEach((el) => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    const rects = [...r.getClientRects()].filter((x) => x.width > 1);
+    if (!rects.length) return;
+    const tops = [...new Set(rects.map((x) => Math.round(x.top)))].sort((a, b) => a - b);
+    if (tops.length < 2) return;
+    const last = tops[tops.length - 1];
+    const lastW = rects.filter((x) => Math.round(x.top) === last).reduce((a, x) => a + x.width, 0);
+    if (lastW > el.getBoundingClientRect().width * 0.2) return;
+    const host = el.closest<HTMLElement>('[data-edit-item]');
+    out.push({ text: (el.textContent || '').trim(), item: host?.dataset.editItem, kind: host?.dataset.editKind, skills: el.classList.contains('cv-skill-group') });
+  });
+  return out;
+}
 import { useT } from '../i18n';
 import { useApp } from './controls';
 import type { Profile } from '../model/types';
@@ -18,6 +39,8 @@ export function OnePage() {
   const [fitting, setFitting] = useState<null | { spacing: Profile['design']['spacing']; fit?: number }>(null);
   const latest = useRef(pages); latest.current = pages;
   const fit = p.design.fit ?? 1;
+  const [tails, setTails] = useState<Tail[]>([]);
+  useEffect(() => { const id = setTimeout(() => setTails(pages > 1.001 ? findTails() : []), 300); return () => clearTimeout(id); }, [pages, p]);
   // One step at a time: compact spacing first, then the text a little smaller, until the preview counts one page.
   useEffect(() => {
     if (!fitting) return;
@@ -50,6 +73,7 @@ export function OnePage() {
     const n = e.bullets.filter((b) => b.text.trim()).length;
     if (n > 4) tips.push({ key: `b-${e.id}`, text: t(`בתפקיד ${label(e)} יש ${n} שורות. בדרך כלל 3-4 החזקות מספיקות.`, `"${label(e)}" has ${n} lines. The strongest 3-4 are usually enough.`), act: { label: t('לבחור שורות', 'Choose lines'), run: () => openWriting(e.id, e.kind) } });
   }
+  if (tails.length) tips.unshift({ key: 'tails', text: t(`${tails.length === 1 ? 'שורה אחת גולשת' : `${tails.length} שורות גולשות`} לשורה נוספת בגלל מילה או שתיים. קיצור קטן בכל אחת חוסך שורה שלמה: ${tails.slice(0, 3).map((x) => `\u2068"${x.text.length > 48 ? x.text.slice(0, 48).replace(/\s+\S*$/, '') + '…' : x.text}"\u2069`).join(', ')}`, `${tails.length} line${tails.length === 1 ? '' : 's'} spill onto an extra row by a word or two. Trimming each a little saves a full row: ${tails.slice(0, 3).map((x) => `"${x.text.length > 48 ? x.text.slice(0, 48).replace(/\s+\S*$/, '') + '…' : x.text}"`).join(', ')}`), act: tails[0].item ? { label: t('לערוך את הראשונה', 'Edit the first'), run: () => openWriting(tails[0].item!, tails[0].kind || 'work') } : tails[0].skills ? { label: t('לכישורים', 'Go to skills'), run: () => open(8, 'skills') } : { label: t('לתקציר', 'Go to summary'), run: () => open(6, 'summary') } });
   const year = new Date().getFullYear();
   const ended = (e: Profile['experience'][number]) => (e.current ? year : parseInt((e.end.match(/\d{4}/) || ['0'])[0], 10));
   const old = shown.filter((e) => e.kind === 'work' && ended(e) && year - ended(e) >= 10);

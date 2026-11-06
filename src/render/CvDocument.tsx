@@ -6,10 +6,10 @@ import { plainContent, plainPunctuation, displayCvText } from '../model/text';
 import { isFresh } from './fresh';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { byCompletion, byRecency, dateRange, workYearRange } from '../model/dates';
+import { byCompletion, byRecency, dateRange, workRange, yearClashIds } from '../model/dates';
 import type { EducationItem, ExperienceItem, Profile, SectionId } from '../model/types';
 import { LEVEL_LABEL, sectionLabel } from '../i18n';
-import { SPACING_SCALE, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
+import { SIDE_SECTIONS, SPACING_SCALE, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
 
 /** For Word export: keep Latin abbreviations and parentheses in place inside Hebrew lines. */
 export const fixBidi = (t: string): string =>
@@ -85,7 +85,7 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
   const rich=(source:string,key:string)=>{const text=displayCvText(source);return <span data-cv-field={preview?key:undefined}>{emphasisParts(text,p.emphasis?.[key]).map((part,i)=>part.bold?<strong key={i}>{tx(part.text)}</strong>:<Fragment key={i}>{tx(part.text)}</Fragment>)}</span>};
   const d = p.design;
   const contact = [
-    p.personal.phone && { k: 'phone', node: <bdi>{formatPhone(p.personal.phone)}</bdi> },
+    p.personal.phone && { k: 'phone', node: <bdi>{formatPhone(p.personal.phone, L === 'en')}</bdi> },
     p.personal.email && { k: 'email', node: <bdi><a href={`mailto:${p.personal.email.trim()}`}>{p.personal.email.trim()}</a></bdi> },
     p.personal.area && { k: 'area', node: <span>{tx(p.personal.area)}</span> },
     ...p.links.filter((l) => l.show && l.url.trim()).map((l) => ({ k: l.id, node: <bdi><a href={fullUrl(l.url)}>{shortUrl(l.url)}</a></bdi> })),
@@ -103,6 +103,7 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
     (s === 'languages' && (g.question === 'languages' || g.question === 'language-level')) ||
     (s === 'education' && g.question === 'education') ||
     (s === 'experience' && g.stage === 3 && (g.question === 'roles' || g.question === 'history')));
+  const clash = yearClashIds(p.experience.filter((x) => x.show));
   const expItem = (e: ExperienceItem,grouped=false) => {
     const lines = e.bullets.filter(b=>b.text.trim());
     const org = grouped?e.location.trim():[e.org.trim(), e.location.trim()].filter(Boolean).join(', ');
@@ -111,7 +112,7 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
       <div className={`cv-item${editing?' cv-editing':''}`} key={e.id} data-edit-item={preview ? e.id : undefined} data-edit-kind={preview ? e.kind : undefined} tabIndex={preview ? 0 : undefined} title={preview ? (p.uiLang==='he'?'לחצו לעריכה':'Select to edit') : undefined}>
         {editing&&<span className="cv-editing-tag" aria-hidden="true">{p.uiLang==='he'?'עכשיו עורכים':'Editing now'}</span>}
         <div className="cv-item-head cv-work-head">
-          <div className="cv-dates"><bdi>{workYearRange(e.start, e.end, e.current, L)}</bdi></div>
+          <div className="cv-dates"><bdi>{workRange(e.start, e.end, e.current, L, clash.has(e.id))}</bdi></div>
           <div className="cv-item-title"><b>{org||e.title.trim()?<>{org&&<span className="cv-org">{tx(org)}</span>}{org&&e.title.trim()&&<span className="cv-dash"> - </span>}{e.title.trim()&&<span className="cv-role">{tx(e.title.trim())}</span>}</>:preview?<span className="cv-skeleton-title" role="img" aria-label={p.uiLang==='he'?'עוד אין שם תפקיד':'No role title yet'}/>:null}</b></div>
         </div>
         {e.companyDescription?.trim()&&<p className="cv-note">{rich(e.companyDescription.trim(),`company:${e.id}`)}</p>}
@@ -137,7 +138,7 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
     ));
     else if (s === 'skills' && !p.skills.length) body = empty(soon, true);
     else if (s === 'skills') body = <div className="cv-skills-groups">{groupSkills(p.skills,p.skillSections).map((group,index)=>{/* An all-English list in a Hebrew CV reads left to right, as Word shows it: "Excel, SQL" and not ",SQL ,Excel". */const latin=he&&!/[\u0590-\u05FF]/.test(group.label+group.skills.join(''));return <p className="cv-skill-group" key={index} dir={latin?'ltr':undefined} style={latin?{textAlign:'right'}:undefined}>{group.label&&<><strong><bdi>{displayCvText(group.label)}</bdi>:</strong>{' '}</>}{group.skills.map((skill,i)=><Fragment key={i}><bdi>{displayCvText(skill)}</bdi>{i<group.skills.length-1?', ':''}</Fragment>)}</p>})}</div>;
-    else if (s === 'languages') body = <p className="cv-inline">{uniqueLanguages(p.languages).map((l, i) => <Fragment key={l.id}>{i > 0 && <span className="cv-sep" aria-hidden="true">·</span>}<span>{tx(languageLabel(l.name,L))}: {LEVEL_LABEL[l.level][L]}</span></Fragment>)}</p>;
+    else if (s === 'languages') body = <p className="cv-inline">{uniqueLanguages(p.languages).map((l, i) => <Fragment key={l.id}>{i > 0 && <span className="cv-sep" aria-hidden="true">·</span>}<span>{L === 'en' ? <>{tx(languageLabel(l.name,L))} ({LEVEL_LABEL[l.level][L]})</> : <>{tx(languageLabel(l.name,L))}: {LEVEL_LABEL[l.level][L]}</>}</span></Fragment>)}</p>;
     else if (s === 'extra') body = <ul>{p.extra.map((x,i)=>x.trim()?<li key={i}>{rich(x.trim(),`extra:${i}`)}</li>:null)}</ul>;
     else body=visibleExperience(p,s,preview).length ? companyRoles(visibleExperience(p,s,preview)).map(group=>group.name&&group.items.length>1?<div className="cv-company-group" key={group.key}><h3 className="cv-company-name">{tx(group.name)}</h3>{group.items.map(e=>expItem(e,true))}</div>:group.items.map(e=>expItem(e))) : empty(soon);
     if (s === 'education' && !visibleEducation(p).length) body = empty(soon);
@@ -150,8 +151,7 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
     );
   };
 
-  return (
-    <article className={`cv-doc ${d.template}${headingsBeside(d) ? ' heads-side' : ''}`} dir={he ? 'rtl' : 'ltr'} lang={L} style={style}>
+  const header = (
       <header className={`cv-head${g?.stage === 2 ? ' cv-editing' : ''}${p.personal.photo ? ' has-photo' : ''}`} data-edit-section={preview ? 'contact' : undefined} tabIndex={preview ? 0 : undefined}>
         {g?.stage === 2 && tag}
         {p.personal.photo && <img className="cv-photo" src={p.personal.photo} alt="" />}
@@ -160,7 +160,15 @@ export function CvDocument({profile,preview=false}:{profile:Profile;preview?:boo
         {preview && !contact.length && <span className="cv-skeleton cv-skeleton-contact" role="img" aria-label={he ? 'פרטי קשר יתווספו בהמשך' : 'Contact details added later'}><span/></span>}
         {contact.length > 0 && <p className="cv-contact">{contact.map((c, i) => <Fragment key={c.k}>{i > 0 && <span className="cv-sep" aria-hidden="true">·</span>}{c.node}</Fragment>)}</p>}
       </header>
-      {sectionsToRender(p,preview).map(section)}
+  );
+  const secs = sectionsToRender(p, preview);
+  const two = d.template === 'twocol';
+  return (
+    <article className={`cv-doc ${d.template}${headingsBeside(d) ? ' heads-side' : ''}`} dir={he ? 'rtl' : 'ltr'} lang={L} style={style}>
+      {two ? <>
+        <div className="cv-side">{header}{secs.filter((s) => SIDE_SECTIONS.includes(s)).map(section)}</div>
+        <div className="cv-main">{secs.filter((s) => !SIDE_SECTIONS.includes(s)).map(section)}</div>
+      </> : <>{header}{secs.map(section)}</>}
     </article>
   );
 }

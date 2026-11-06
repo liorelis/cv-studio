@@ -88,7 +88,7 @@ export type SectionId =
   | 'summary' | 'experience' | 'military' | 'projects' | 'volunteer'
   | 'education' | 'skills' | 'languages' | 'custom' | 'extra';
 
-export type TemplateId = 'classic' | 'modern' | 'minimal' | 'sidebar';
+export type TemplateId = 'classic' | 'modern' | 'minimal' | 'sidebar' | 'twocol';
 export type FontId = 'assistant' | 'heebo' | 'rubik' | 'frank' | 'arial' | 'aptos' | 'calibri';
 export type Spacing = 'compact' | 'normal' | 'airy';
 

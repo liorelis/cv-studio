@@ -158,7 +158,7 @@ export function normalizeProfile(raw: unknown): Profile {
       return [k.slice(0, 40), { status: oneOf(o.status, ['yes', 'no', 'skip'] as const, 'skip'), target: str(o.target, 40), detail: str(o.detail, 400), added: bool(o.added) }];
     })),
     design: {
-      template: oneOf(d.template, ['classic', 'modern', 'minimal', 'sidebar'] as const, 'classic'),
+      template: oneOf(d.template, ['classic', 'modern', 'minimal', 'sidebar', 'twocol'] as const, 'classic'),
       accent: typeof d.accent === 'string' && /^#[0-9a-fA-F]{6}$/.test(d.accent) ? d.accent : base.design.accent,
       font: oneOf(d.font, ['assistant', 'heebo', 'rubik', 'frank', 'arial', 'aptos', 'calibri'] as const, 'assistant'),
       ...(d.headings === 'top' || d.headings === 'side' ? { headings: d.headings as 'top' | 'side' } : {}),

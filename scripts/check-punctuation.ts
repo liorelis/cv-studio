@@ -18,8 +18,8 @@ p.languages=[{id:'he1',name:'עברית',level:'native'},{id:'he2',name:'Hebrew'
 for(const lang of ['he','en'] as const){
  p.cvLang=lang;p.uiLang=lang==='he'?'en':'he';
  const html=renderToStaticMarkup(createElement(CvDocument,{profile:p}));
- const word=docxParts(p)['word/document.xml'];const label=lang==='he'?'עברית':'Hebrew';
- assert.equal(html.split(`${label}:`).length-1,1);assert.equal(word.split(`${label}:`).length-1,1);
+ const word=docxParts(p)['word/document.xml'];const label=lang==='he'?'עברית:':'Hebrew (';
+ assert.equal(html.split(label).length-1,1);assert.equal(word.replace(/\u00A0/g,' ').split(label).length-1,1);
  assert(!html.includes('עריכה')&&!html.includes('הסרה'));
  assert(html.includes(`dir="${lang==='he'?'rtl':'ltr'}" lang="${lang}"`));
  assert(html.includes(lang==='he'?'ניסיון תעסוקתי':'Experience'));

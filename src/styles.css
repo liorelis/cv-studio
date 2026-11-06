@@ -424,7 +424,7 @@ input[type=text], input[type=email], input[type=tel], input[type=url], input[typ
 }
 .print-root { display: none; }
 @media print {
-  @page { size: A4; margin: 14mm 15mm; }
+  @page { size: A4; margin: 14mm 11mm; }
   html, body { background: #fff !important; }
   body::before { display: none; }
   .app, .toast, .drawer, .drawer-back, .context-help { display: none !important; }
@@ -1291,3 +1291,71 @@ textarea.example-raw{min-height:0;height:auto;font-size:18px;padding:12px 16px}
 .note.review-left{text-align:start}
 /* Desktop: the back/next pill sits over the preview side, not over the questions */
 @media (min-width:761px){.quick-nav{inset-inline-start:auto;inset-inline-end:16px}}
+/* Delete on role, education and extra cards: small and quiet in the card corner, red only on hover */
+.guided-studio .role-row{position:relative}
+.guided-studio .role-row>.role-delete{position:absolute;top:10px;inset-inline-end:10px;width:auto;min-height:32px;padding:4px 10px;border-radius:999px;background:transparent;color:var(--muted);font-size:13px;font-weight:500;z-index:1}
+.guided-studio .role-row>.role-delete:hover,.guided-studio .role-row>.role-delete:focus-visible{background:#FBEDED;color:#9B2C2C}
+.guided-studio .role-row>.role-card{padding-inline-end:96px}
+@media (max-width:760px){.guided-studio .role-row>.role-delete{min-height:44px}}
+
+/* ===== Calm theme 2026-11-06: neutral greys, white cards, one accent (indigo). Light mode only; dark mode and the CV keep their own styles. ===== */
+.guided-studio:not(.dark-mode){--bg:#F7F7F9;--surface:#FFFFFF;--sunk:#F2F3F6;--ink:#1F2430;--muted:#5D6371;--line:#E4E6EB;--accent:#3D4F8F;--accent-strong:#2F3E73;--accent-ink:#FFFFFF;--accent-soft:#EEF1F8;--on-lavender:#2A3142;--lavender:#EEF0F4;--lavender-hover:#E3E6ED;--lavender-faint:#F7F8FA;--banana:#E6EBF7;--banana-hover:#DAE1F3;--input-line:#9AA0AE;--future-line:#D5D9E1}
+/* Secondary buttons: white with a thin border; only the primary action is filled */
+.guided-studio:not(.dark-mode) .btn:not(.primary){background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);color:var(--ink)}
+.guided-studio:not(.dark-mode) .btn:not(.primary):hover{background:var(--lavender-faint);box-shadow:inset 0 0 0 1px var(--input-line)}
+.guided-studio:not(.dark-mode) .btn.primary{box-shadow:none}
+/* Cards and panels: white on the grey page, separated by a hairline instead of colour */
+.guided-studio:not(.dark-mode) .question-card,.guided-studio:not(.dark-mode) .guided-top,.guided-studio:not(.dark-mode) .guided-steps{box-shadow:0 1px 2px #1F24300D}
+.guided-studio:not(.dark-mode) .guided-preview{background:var(--sunk);box-shadow:inset 0 0 0 1px var(--line)}
+.guided-studio:not(.dark-mode) .role-card,.guided-studio:not(.dark-mode) .live-role-wording,.guided-studio:not(.dark-mode) .proposal-panel{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.guided-studio:not(.dark-mode) .role-card:hover{background:var(--lavender-faint);box-shadow:inset 0 0 0 1px var(--input-line)}
+/* Current step: accent text on a soft tint instead of a yellow block */
+.guided-studio:not(.dark-mode) .guided-steps button[aria-current=step]{color:var(--accent-strong)}
+.guided-studio:not(.dark-mode) .guided-steps button[aria-current=step] span{background:var(--accent);color:#fff}
+.guided-studio:not(.dark-mode) .title-mark{background:linear-gradient(transparent 58%,#DCE3F5 58%,#DCE3F5 92%,transparent 92%)}
+.guided-studio:not(.dark-mode) .welcome-cta .cta-button{background:var(--accent);color:#fff;box-shadow:none}
+.guided-studio:not(.dark-mode) .welcome-cta .cta-button:hover{background:var(--accent-strong)}
+/* Template picker: 2x2 cards with a schematic of each layout */
+.tpl-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tpl-choice{display:flex;flex-direction:column;align-items:stretch;gap:4px;text-align:start;padding:12px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;font:inherit}
+.tpl-choice:hover{border-color:var(--input-line)}
+.tpl-choice.on{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.tpl-choice{position:relative}.tpl-choice b{font-size:15px;margin-top:6px}
+.tpl-choice.on::after{content:'✓';position:absolute;top:18px;inset-inline-end:18px;width:22px;height:22px;border-radius:999px;background:var(--accent);color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center}
+.tpl-choice small{color:var(--muted);font-size:13px}
+.tpl-thumb{background:#fff;border:1px solid var(--line);border-radius:6px;aspect-ratio:1.6/1;padding:9% 10%;display:flex;flex-direction:column;gap:7%;overflow:hidden}
+.tpl-thumb i{display:block;border-radius:2px}
+.tt-head{display:flex;flex-direction:column;gap:4px;padding-bottom:5%;border-bottom:1px solid var(--tt)}
+.tt-name{height:9px;width:46%;background:var(--tt)}
+.tt-contact{height:3px;width:62%;background:#C9CDD5}
+.tt-sec{display:flex;flex-direction:column;gap:4px}
+.tt-h{height:4px;width:26%}
+.tt-body{display:flex;flex-direction:column;gap:3px;flex:1}
+.tt-body i{height:3px;background:#D9DCE2}.tt-body i.short{width:70%}
+.tt-classic .tt-head{align-items:center}.tt-classic .tt-head{border-bottom-width:2px}
+.tt-minimal .tt-name{height:10px;width:52%;border-radius:1px}.tt-minimal .tt-head{border-bottom:0}
+.tt-sidebar .tt-head{border-bottom-width:3px}
+.tt-beside .tt-sec{flex-direction:row;gap:8%;border-top:1px solid var(--tt);padding-top:4%}
+.tt-beside .tt-head+.tt-sec{border-top:0;padding-top:0}
+.tt-beside .tt-h{width:18%;flex:none;margin-top:1px}
+/* Heading position: a two-option segmented control with a clear selected state */
+.heads-toggle{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.heads-toggle>span{color:var(--muted);font-size:14px}
+.guided-studio .heads-toggle .btn,.heads-toggle .btn{min-height:38px;padding:6px 16px;border-radius:999px}
+.guided-studio .heads-toggle .btn[aria-pressed=true],.guided-studio:not(.dark-mode) .heads-toggle .btn[aria-pressed=true]{background:var(--accent-soft);color:var(--accent-strong);box-shadow:inset 0 0 0 1.5px var(--accent);font-weight:700}
+@media (max-width:420px){.tpl-choices{gap:8px}.tpl-choice{padding:9px}}
+.tt-twocol{flex-direction:row;gap:7%}
+.tt-twocol .tt-col{width:30%;display:flex;flex-direction:column;gap:5px;border-inline-end:1px solid #D5D9E0;padding-inline-end:6%}
+.tt-twocol .tt-col .tt-name{width:90%;height:8px}.tt-twocol .tt-col .tt-contact{width:80%}.tt-twocol .tt-col .tt-h{width:60%;height:4px;margin-top:6px}
+.tt-twocol .tt-maincol{flex:1;display:flex;flex-direction:column;gap:10%}
+@media (min-width:1100px){.tpl-choices{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1100px){.tpl-choice b{font-size:14px}}
+/* Long button labels wrap instead of running past the edges */
+.guided-studio .btn.wrap-btn{white-space:normal;height:auto;line-height:1.35;padding-top:10px;padding-bottom:10px;text-align:center}
+/* Mobile: the back/next pill covered the primary button and text; the card's own buttons and the stage picker already cover navigation */
+@media (max-width:760px){.guided-studio .quick-nav{display:none}.guided-studio{padding-bottom:24px}}
+/* Mobile: notices appear at the top so they never cover the continue button */
+@media (max-width:760px){.toast{bottom:auto;top:calc(10px + env(safe-area-inset-top,0px))}}
+/* Example text in empty fields is clearly lighter than a real value */
+.guided-studio input::placeholder,.guided-studio textarea::placeholder{color:#A4A9B5;opacity:1}
+.guided-studio.dark-mode input::placeholder,.guided-studio.dark-mode textarea::placeholder{color:#6F7484}

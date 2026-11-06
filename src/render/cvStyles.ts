@@ -23,12 +23,15 @@ export const TEMPLATE_LOOK = {
   classic: { accent: '#1B365D', font: 'Arial, Helvetica, sans-serif', word: 'Arial' },
   modern: { accent: '#1F4E79', font: "Aptos, Calibri, 'Segoe UI', Arial, sans-serif", word: 'Aptos' },
   minimal: { accent: '#6B1D2F', font: "Georgia, 'Times New Roman', serif", word: 'Georgia' },
+  twocol: { accent: '#2D4A6B', font: "Arial, Helvetica, sans-serif", word: 'Arial' },
   sidebar: { accent: '#1A3F7A', font: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif", word: 'Calibri' },
 } as const;
 /** The colour actually used: the person's choice, otherwise the template's. */
 export const accentOf = (d: { template: keyof typeof TEMPLATE_LOOK; color?: string }) => (d.color && /^#[0-9a-fA-F]{6}$/.test(d.color) ? d.color : (TEMPLATE_LOOK[d.template] ?? TEMPLATE_LOOK.classic).accent);
 /** Headings in a side column: chosen explicitly, or the Side Headings template's default. */
-export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' }) => (d.headings ? d.headings === 'side' : d.template === 'sidebar');
+export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' }) => d.template !== 'twocol' && (d.headings ? d.headings === 'side' : d.template === 'sidebar');
+/** Two Column: these sections sit in the side column with the name and contact details; the rest fill the main column. */
+export const SIDE_SECTIONS = ['skills', 'languages', 'extra'];
 /** Side Headings: the heading column is as wide as the longest word in the headings (11pt bold), so the text starts right after it. */
 export function sideColumnPt(labels: string[], fit = 1): number {
   const w = (ch: string) => (/[A-Z0-9]/.test(ch) ? 0.66 : /[\u0590-\u05FF]/.test(ch) ? 0.6 : /[a-z]/.test(ch) ? 0.6 : 0.4);
@@ -46,7 +49,7 @@ export const CV_FONTS = ['arial', 'aptos', 'calibri'] as const;
 export const ACCENTS = ['#1F3A5F', '#1D6B6B', '#7A2E3A', '#2F5D3A', '#3A3F45', '#8A5A12'];
 
 const CV_CSS_RAW = `
-.cv-doc{font-family:var(--cv-font);color:#000;background:#fff;font-size:var(--cv-body,11pt);line-height:1.42;padding:14mm 15mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cv-doc{font-family:var(--cv-font);color:#000;background:#fff;font-size:var(--cv-body,11pt);line-height:1.42;padding:14mm 11mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .cv-doc *{box-sizing:border-box}
 .cv-doc a{color:inherit;text-decoration:none}
 .cv-head{margin-bottom:calc(10pt*var(--s))}
@@ -155,11 +158,25 @@ const CV_CSS_RAW = `
 .cv-doc.heads-side>.cv-head{grid-column:1/-1}
 .cv-doc.heads-side .cv-sec{display:contents}
 .cv-doc.heads-side .cv-sec>h2,.cv-doc.heads-side .cv-sec-body{border:0;border-top:.75pt solid var(--cv-accent);padding-top:calc(6pt*var(--s));padding-bottom:calc(6pt*var(--s));margin:0}
-.cv-doc.heads-side .cv-sec>h2{grid-column:1;align-self:start;padding-inline-end:14pt;padding-inline-start:0;break-after:auto;page-break-after:auto}
+.cv-doc.heads-side .cv-sec>h2{grid-column:1;align-self:start;padding-inline-end:8pt;padding-inline-start:0;break-after:auto;page-break-after:auto}
 .cv-doc.heads-side .cv-sec-body{grid-column:2;min-width:0}
 .cv-doc.heads-side .cv-head+.cv-sec>h2,.cv-doc.heads-side .cv-head+.cv-sec>.cv-sec-body{border-top:0}
 .cv-doc.heads-side .cv-sec>.cv-editing-tag{display:none}
 .cv-doc.heads-side .cv-sec.cv-editing>.cv-sec-body{background:#F6F3FB;outline:2px solid #5F5389;outline-offset:3pt;border-radius:3pt}
+/* Two Column: name, contact, skills and languages in a side column; experience and education in the main column */
+.cv-doc.twocol{display:grid;grid-template-columns:31% minmax(0,1fr);align-items:stretch;font-size:var(--cv-body,10.5pt);line-height:1.35}
+.cv-doc.twocol .cv-side{padding:12pt;background:color-mix(in srgb,var(--cv-accent) 8%,#fff);border-radius:3pt;min-width:0;overflow-wrap:anywhere}
+.cv-doc.twocol .cv-main{padding-inline-start:14pt;min-width:0}
+.cv-doc.twocol .cv-head{border:0;padding:0;margin:0 0 calc(10pt*var(--s));text-align:start}
+.cv-doc.twocol .cv-name{font-size:var(--cv-name,24pt);line-height:1.08;font-weight:700;color:var(--cv-name-color,var(--cv-accent))}
+.cv-doc.twocol .cv-target{font-size:11.5pt;font-weight:700;margin-top:4pt;color:#1f1f1f}
+.cv-doc.twocol .cv-contact{display:flex;flex-direction:column;gap:3pt;font-size:10pt;margin-top:8pt;color:#1f1f1f}
+.cv-doc.twocol .cv-contact .cv-sep,.cv-doc.twocol .cv-side .cv-inline .cv-sep{display:none}
+.cv-doc.twocol .cv-side .cv-inline{display:flex;flex-direction:column;gap:2pt}
+.cv-doc.twocol .cv-sec{margin-top:calc(10pt*var(--s))}
+.cv-doc.twocol .cv-main>.cv-sec:first-child{margin-top:0}
+.cv-doc.twocol .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:.06em;border:0;border-bottom:1pt solid var(--cv-accent);padding-bottom:2pt;margin:0 0 calc(6pt*var(--s))}
+.cv-doc .cv-skill-group{line-height:inherit}.cv-doc .cv-skill-group+p.cv-skill-group{margin-top:calc(3pt*var(--s))}
 .cv-doc.has-ink .cv-name,.cv-doc.has-ink .cv-sec>h2{color:var(--cv-ink)}
 .cv-doc.has-ink.classic .cv-sec>h2{border-bottom-color:var(--cv-ink)}
 .cv-doc.has-ink.modern .cv-head{border-bottom-color:var(--cv-ink)}

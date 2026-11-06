@@ -47,3 +47,9 @@ yarn-error.log*
 # Local tool state and TypeScript build info
 /.openai/
 /tsconfig.tsbuildinfo
+
+# Private deployment/bootstrap files and local document exports
+/private-*.json
+/*.zip
+/*.docx
+/*.pdf

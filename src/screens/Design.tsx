@@ -33,6 +33,20 @@ async function squarePhoto(file: File): Promise<string> {
   } finally { URL.revokeObjectURL(url); }
 }
 
+/** A small schematic of each template: name, header rule and sections, drawn in the template's own accent. */
+function TemplateThumb({ k, beside, rtl }: { k: TemplateId; beside: boolean; rtl: boolean }) {
+  const a = TEMPLATE_LOOK[k].accent;
+  const sec = (n: number) => <div className="tt-sec" key={n}><i className="tt-h" style={{ background: a }} /><div className="tt-body"><i /><i /><i className="short" /></div></div>;
+  if (k === 'twocol') return <div className="tpl-thumb tt-twocol" dir={rtl ? 'rtl' : 'ltr'} aria-hidden="true" style={{ ['--tt' as string]: a }}>
+    <div className="tt-col"><i className="tt-name" /><i className="tt-contact" /><i className="tt-contact" /><i className="tt-h" style={{ background: a }} /><i className="tt-contact" /><i className="tt-contact" /></div>
+    <div className="tt-maincol">{[0, 1, 2].map(sec)}</div>
+  </div>;
+  return <div className={`tpl-thumb tt-${k}${beside ? ' tt-beside' : ''}`} dir={rtl ? 'rtl' : 'ltr'} aria-hidden="true" style={{ ['--tt' as string]: a }}>
+    <div className="tt-head"><i className="tt-name" /><i className="tt-contact" /></div>
+    {[0, 1, 2].map(sec)}
+  </div>;
+}
+
 export function Design({ guided = false }: { guided?: boolean }) {
   const { p, update, go, toast } = useApp();
   const t = useT();
@@ -54,7 +68,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
     // Inside the Claude preview the print dialog is blocked: hand over a print-ready page instead.
     const html = `<!doctype html><html lang="${p.cvLang}" dir="${p.cvLang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${base}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap">
-<style>@page{size:A4;margin:14mm 15mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
+<style>@page{size:A4;margin:14mm 11mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
 <body><p class="hint">${p.uiLang === 'he' ? 'לשמירה כ-PDF: Ctrl+P (במק Cmd+P) ← יעד: שמירה כ-PDF. ההערה הזו לא תודפס.' : 'To save as PDF: Ctrl+P (Cmd+P on Mac) → Destination: Save as PDF. This note won\'t print.'}</p>${document.querySelector('.print-root .cv-doc')?.outerHTML ?? ''}</body></html>`;
     report(await saveFile(`${base} (print).html`, html, 'text/html'));
   };
@@ -88,19 +102,23 @@ export function Design({ guided = false }: { guided?: boolean }) {
               : t('בתצוגה הזו חלון ההדפסה חסום, לכן תקבלו קובץ מוכן להדפסה. פתחו אותו בדפדפן ושמרו כ-PDF.', 'Printing is blocked in this view, so you get a print-ready file. Open it in a browser and save as PDF.')}</p></details>
           </Card>
           <Card title={t('תבנית', 'Template')} helpKey="template">
-            <div className="choices">
-              {(['modern', 'classic', 'minimal', 'sidebar'] as TemplateId[]).map((k) => (
-                <Choice key={k} on={p.design.template === k} onClick={() => update((d) => { d.design.template = k; })}>
-                  <span><i className="ink-dot" style={{ background: TEMPLATE_LOOK[k].accent }} aria-hidden="true" />{k === 'classic' ? 'Classic Professional' : k === 'modern' ? 'Modern Minimal' : k === 'sidebar' ? 'Side Headings' : 'Elegant Editorial'}</span>
-                  <small>{k === 'classic' ? t('רשמי, כותרות בנייבי, Arial', 'Formal, navy headings, Arial') : k === 'modern' ? t('נקי ועדכני, כחול כהה, Aptos', 'Clean and current, dark blue, Aptos') : k === 'sidebar' ? t('כותרות בטור צדדי, קווים מפרידים, Calibri', 'Headings in a side column, dividing lines, Calibri') : t('אלגנטי, בורדו וטיפוגרפיה בולטת, Georgia', 'Elegant, burgundy, distinctive serif type, Georgia')}</small>
-                </Choice>
-              ))}
+            <div className="tpl-choices" role="radiogroup" aria-label={t('תבנית', 'Template')}>
+              {(['modern', 'classic', 'minimal', 'sidebar', 'twocol'] as TemplateId[]).map((k) => {
+                const name = k === 'classic' ? 'Classic Professional' : k === 'modern' ? 'Modern Minimal' : k === 'sidebar' ? 'Side Headings' : k === 'twocol' ? 'Two Column' : 'Elegant Editorial';
+                const desc = k === 'classic' ? t('רשמי וממורכז', 'Formal, centred') : k === 'modern' ? t('נקי ועדכני', 'Clean and current') : k === 'sidebar' ? t('כותרות בטור צדדי', 'Headings in a side column') : k === 'twocol' ? t('פרטים וכישורים בטור צדדי', 'Details and skills in a side column') : t('אלגנטי, אות עם סריף', 'Elegant serif type');
+                const on = p.design.template === k;
+                return <button key={k} type="button" role="radio" aria-checked={on} className={`tpl-choice${on ? ' on' : ''}`} onClick={() => update((d) => { d.design.template = k; delete d.design.headings; })}>
+                  <TemplateThumb k={k} rtl={p.cvLang === 'he'} beside={headingsBeside({ template: k, headings: p.design.headings })} />
+                  <b><bdi>{name}</bdi></b>
+                  <small>{desc}</small>
+                </button>;
+              })}
             </div>
-            <div className="row heads-toggle" role="group" aria-label={t('מיקום הכותרות', 'Heading position')}>
-              <span>{t('מיקום הכותרות:', 'Headings:')}</span>
+            {p.design.template !== 'twocol' && <div className="heads-toggle" role="group" aria-label={t('מיקום הכותרות', 'Heading position')}>
+              <span>{t('כותרות החלקים', 'Section headings')}</span>
               <button type="button" className="btn small" aria-pressed={!headingsBeside(p.design)} onClick={() => update((d) => { d.design.headings = 'top'; })}>{t('מעל החלקים', 'Above sections')}</button>
               <button type="button" className="btn small" aria-pressed={headingsBeside(p.design)} onClick={() => update((d) => { d.design.headings = 'side'; })}>{t('בצד', 'Beside')}</button>
-            </div>
+            </div>}
           </Card>
           <Card title={t('צבע', 'Colour')}>
             <div className="swatches" role="group" aria-label={t('צבע לשם, לכותרות ולקווים', 'Colour for name, headings and lines')}>

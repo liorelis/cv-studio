@@ -2,7 +2,7 @@
 // with a category, an importance level, why it matters, and what to do.
 // Deliberately no overall score: there is no measurable basis for one.
 
-import { byRecency, nowYM, valid, ym } from '../model/dates';
+import { byRecency, hasMonth, nowYM, valid, yearClashIds, ym } from '../model/dates';
 import type { L10n, Profile } from '../model/types';
 import { FIELD_LINKS, LINK_LABEL } from '../i18n';
 import { openQuestions } from '../questions/engine';
@@ -39,6 +39,15 @@ export interface Finding {
 }
 
 const WEAK_HE = /^(הייתי אחראי[ת]?|אחראי[ת]?|אחריות על|תפקידי כלל|תפקידי היה|במסגרת תפקידי|עבודה עם|עבודה מול|ביצוע|טיפול ב|עזרה ב|סיוע ב|השתתפות ב|מתן|עיסוק ב)/;
+/** English mistakes Hebrew speakers often make in CVs: the wording, the fix and why. */
+const HEBLISH: { re: RegExp; fix: string; why: { he: string; en: string } }[] = [
+  { re: /\bresponsible on\b/i, fix: 'Managed / Led', why: { he: 'באנגלית אומרים responsible for, ועדיף פועל חזק.', en: 'English says responsible for; a strong verb is better still.' } },
+  { re: /\bworked as (a )?responsible\b/i, fix: 'Manager', why: { he: 'כתבו את שם התפקיד, לא משפט.', en: 'Name the role instead of describing it.' } },
+  { re: /\bI have experience in\b/i, fix: 'Experience at / Experienced in', why: { he: 'בחברה אומרים at, ובקורות חיים משמיטים את I.', en: 'Use at for a company, and leave out I.' } },
+  { re: /\bhi-?tech\b/i, fix: 'tech', why: { he: 'Hi-tech הוא מונח ישראלי. בחו"ל כותבים tech.', en: 'Hi-tech is an Israeli term; abroad it is tech.' } },
+  { re: /\bvery good english\b/i, fix: 'Fluent English / English (C1)', why: { he: 'כותבים רמה מקובלת: Fluent או C1.', en: 'Use a standard level: Fluent or C1.' } },
+  { re: /\b[BM]\.(?:A|Sc|Ed|Arch)(?=\s)/, fix: 'B.A. / B.Sc.', why: { he: 'חסרה נקודה בסוף: B.A. ולא B.A.', en: 'The abbreviation ends with a full stop: B.A.' } },
+];
 const WEAK_EN = /^(responsible for|responsibilities included|duties included|duties|worked on|helped( with)?|assisted( with)?|tasked with|in charge of|participated in|involved in)/i;
 const CLICHE = {
   he: ['מוטיבציה גבוהה', 'יחסי אנוש', 'ראש גדול', 'יכולת עבודה בצוות', 'עבודה בצוות', 'תודעת שירות', 'יכולת למידה מהירה', 'עבודה תחת לחץ', 'סדר וארגון', 'אחריות ומחויבות', 'חרוץ', 'חרוצה', 'ראש פתוח', 'אתגר חדש', 'יכולות ורבליות'],
@@ -163,6 +172,9 @@ export function diagnose(p: Profile, pages = 1): Finding[] {
         title: { he: `שורה ${i + 1} בגוף ראשון`, en: `Line ${i + 1} uses first person` },
         why: { he: 'בקורות חיים באנגלית כותבים בלי I ו-my.', en: 'English CVs leave out I and my.' },
         action: { he: 'מחקו את ה-I ופתחו בפועל.', en: 'Drop the I and start with the verb.' } });
+      if (L === 'en') { const h = HEBLISH.find((x) => x.re.test(t)); if (h) add({ id: `heb-${e.id}-${i}`, cat: 'clarity', sev: 'medium', step: 5, focus: `b-${e.id}-${i}`, where: lineWhere(t),
+        title: { he: `בשורה ${i + 1}: "${t.match(h.re)![0]}"`, en: `Line ${i + 1}: "${t.match(h.re)![0]}"` },
+        why: h.why, action: { he: `עדיף: ${h.fix}`, en: `Better: ${h.fix}` } }); }
     });
     const seen = new Set<string>();
     bl.forEach((t, i) => {
@@ -235,6 +247,11 @@ export function diagnose(p: Profile, pages = 1): Finding[] {
     title: { he: 'לא הוגדר תפקיד מבוקש', en: 'No target role' },
     why: { he: 'מגייסת צריכה להבין בשנייה הראשונה לאיזו משרה אתם מתאימים.', en: 'A recruiter needs to see in a second what job you fit.' },
     action: { he: 'כתבו את שם התפקיד כפי שמופיע במודעות.', en: 'Write the role as job ads name it.' } });
+  if (L === 'en') {
+    const h = HEBLISH.find((x) => x.re.test(p.summary));
+    if (h) add({ id: 'heb-summary', cat: 'clarity', sev: 'medium', step: 5, focus: 'summary', title: { he: `בתקציר: "${p.summary.match(h.re)![0]}"`, en: `Summary: "${p.summary.match(h.re)![0]}"` }, why: h.why, action: { he: `עדיף: ${h.fix}`, en: `Better: ${h.fix}` } });
+    p.education.forEach((ed) => { const x = HEBLISH.find((y) => y.re.test(ed.title)); if (x) add({ id: `heb-edu-${ed.id}`, cat: 'clarity', sev: 'medium', step: 3, focus: 'add-edu', title: { he: `בלימודים: "${ed.title.match(x.re)![0]}"`, en: `Education: "${ed.title.match(x.re)![0]}"` }, why: x.why, action: { he: `עדיף: ${x.fix}`, en: `Better: ${x.fix}` } }); });
+  }
   if (!p.summary.trim() && !p.design.hidden.includes('summary')) add({ id: 'summary', cat: 'relevance', sev: 'medium', step: 5, focus: 'summary',
     title: { he: 'אין תקציר', en: 'No summary' },
     why: { he: '2-3 שורות בראש הדף חוסכות למגייסת לנחש מי אתם ומה אתם מחפשים.', en: '2-3 lines at the top save the recruiter from guessing.' },
@@ -303,5 +320,29 @@ export function diagnose(p: Profile, pages = 1): Finding[] {
     action: { he: 'הסתירו תפקידים ישנים או שורות חלשות, או בחרו ריווח צפוף.', en: 'Hide old roles or weak lines, or pick compact spacing.' } });
 
   const rank: Record<Severity, number> = { high: 0, medium: 1, low: 2 };
+  // Years alone make roles that meet in one year look like they overlap; months make the order clear.
+  {
+    const shown = p.experience.filter((x) => x.show);
+    const clash = yearClashIds(shown);
+    const missing = shown.filter((x) => clash.has(x.id) && (!hasMonth(x.start) || (!x.current && !hasMonth(x.end))));
+    if (missing.length) {
+      const names = missing.slice(0, 2).map((x) => `\u2068${[x.title.trim(), x.org.trim()].filter(Boolean).join(', ')}\u2069`).join(p.uiLang === 'he' ? ' ו-' : ' and ');
+      add({ id: 'dates-touch', cat: 'clarity', sev: 'medium', step: 3, where: names,
+        title: { he: 'תפקידים שנראים חופפים', en: 'Roles that look like they overlap' },
+        why: { he: 'כשמופיעה רק שנה, תפקיד שהסתיים בשנה שבה התחיל אחר נראה כאילו היה באותו זמן.', en: 'With years only, a role that ended the year another began looks simultaneous.' },
+        action: { he: 'הוסיפו חודש התחלה וסיום לתפקידים האלה. הם יוצגו עם חודשים.', en: 'Add start and end months to these roles; they will show with months.' } });
+    }
+  }
+  // With real work history, recruiters and screening systems expect experience before projects or education.
+  {
+    const order = p.design.order.filter((x) => !p.design.hidden.includes(x));
+    const work = p.experience.filter((x) => x.show && x.kind === 'work').length;
+    const ix = (x: string) => { const i = order.indexOf(x as never); return i < 0 ? 99 : i; };
+    const before = (['projects', 'education'] as const).filter((x) => ix(x) < ix('experience') && (x === 'projects' ? p.experience.some((e) => e.show && e.kind === 'project') : p.education.some((e) => e.show)));
+    if (work >= 2 && before.length) add({ id: 'order-exp-first', cat: 'clarity', sev: 'medium', step: 6,
+      title: { he: before[0] === 'projects' ? 'פרויקטים לפני הניסיון התעסוקתי' : 'לימודים לפני הניסיון התעסוקתי', en: before[0] === 'projects' ? 'Projects come before work experience' : 'Education comes before work experience' },
+      why: { he: 'כשיש ניסיון תעסוקתי, מגייסים ומערכות סינון מצפים לראות אותו קודם.', en: 'With work history, recruiters and screening systems look for it first.' },
+      action: { he: 'בתצוגה המקדימה, ב"סדר החלקים", העבירו את הניסיון התעסוקתי למעלה.', en: 'In Section order next to the preview, move Work experience up.' } });
+  }
   return out.sort((a, b) => rank[a.sev] - rank[b.sev]);
 }
