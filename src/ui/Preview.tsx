@@ -19,6 +19,7 @@ export function Preview() {
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
+  const measure = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState(false);
   const [clean, setClean] = useState(false);
   const [scale, setScale] = useState(0.5);
@@ -35,62 +36,76 @@ export function Preview() {
   }, []);
 
   useLayoutEffect(() => {
-    const el = sheet.current?.firstElementChild as HTMLElement | null;
-    if (!el) return;
-    const full = el.offsetHeight;
-    // Simulate the printer: a line or a heading that does not fit moves to the next page,
-    // and a heading always stays with the first line under it. Works the same in RTL and LTR,
-    // since only vertical positions are measured.
-    const base = el.getBoundingClientRect();
-    const k = base.height / (full || 1) || 1;
-    const blocks = Array.from(
-      el.querySelectorAll<HTMLElement>(
-        '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-inline,.cv-sec>p',
-      ),
-    )
-      .map((b) => {
-        const r = b.getBoundingClientRect();
-        return {
-          top: (r.top - base.top) / k,
-          bottom: (r.bottom - base.top) / k,
-          keep: b.matches('.cv-sec>h2,.cv-company-name,.cv-item-head'),
-          tail: b.matches('li:last-child') && b.previousElementSibling?.tagName === 'LI',
-        };
-      })
-      .filter((b) => b.bottom > b.top)
-      .sort((a, b) => a.top - b.top);
-    const cuts: number[] = [];
-    let start = margin;
-    let end = start + contentH;
-    for (let i = 0; i < blocks.length; i++) {
-      const b = blocks[i];
-      if (b.bottom <= end + 1) continue;
-      let cut = b.top;
-      // Never leave the last line of a role alone at the top of a new page: take the line before it too.
-      if (b.tail && i > 0 && blocks[i - 1].top > start) cut = blocks[i - 1].top;
-      for (
-        let j = blocks.findIndex((x) => x.top >= cut) - 1;
-        j >= 0 && blocks[j].keep && blocks[j].top > start && cut - blocks[j].bottom < 40;
-        j--
+    const shown = sheet.current?.firstElementChild as HTMLElement | null;
+    if (!shown) return;
+    // Count pages on a hidden copy without preview placeholders (empty-role bars, empty sections),
+    // so the count matches the PDF. Page-break lines are drawn on the visible copy.
+    const simulate = (el: HTMLElement) => {
+      const full = el.offsetHeight;
+      // Simulate the printer: a line or a heading that does not fit moves to the next page,
+      // and a heading always stays with the first line under it. Works the same in RTL and LTR,
+      // since only vertical positions are measured.
+      const base = el.getBoundingClientRect();
+      const k = base.height / (full || 1) || 1;
+      // Sections that the template keeps whole on one page (Modern: summary, skills, languages, extra) move as one block.
+      const whole = el.classList.contains('modern')
+        ? '.cv-sec-summary,.cv-sec-skills,.cv-sec-languages,.cv-sec-extra'
+        : '';
+      const blocks = Array.from(
+        el.querySelectorAll<HTMLElement>(
+          '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-inline,.cv-sec>p,.cv-compact,.cv-refs' +
+            (whole ? ',' + whole : ''),
+        ),
       )
-        cut = blocks[j].top;
-      if (cut <= start + 1) cut = end;
-      cuts.push(cut);
-      start = cut;
-      end = start + contentH;
-      while (b.bottom > end + 1) {
-        cuts.push(end);
-        start = end;
+        .filter((b) => !whole || b.matches(whole) || !b.closest(whole))
+        .map((b) => {
+          const r = b.getBoundingClientRect();
+          return {
+            top: (r.top - base.top) / k,
+            bottom: (r.bottom - base.top) / k,
+            keep: b.matches('.cv-sec>h2,.cv-company-name,.cv-item-head'),
+            tail: b.matches('li:last-child') && b.previousElementSibling?.tagName === 'LI',
+          };
+        })
+        .filter((b) => b.bottom > b.top)
+        .sort((a, b) => a.top - b.top);
+      const cuts: number[] = [];
+      let start = margin;
+      let end = start + contentH;
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.bottom <= end + 1) continue;
+        let cut = b.top;
+        // Never leave the last line of a role alone at the top of a new page: take the line before it too.
+        if (b.tail && i > 0 && blocks[i - 1].top > start) cut = blocks[i - 1].top;
+        for (
+          let j = blocks.findIndex((x) => x.top >= cut) - 1;
+          j >= 0 && blocks[j].keep && blocks[j].top > start && cut - blocks[j].bottom < 40;
+          j--
+        )
+          cut = blocks[j].top;
+        if (cut <= start + 1) cut = end;
+        cuts.push(cut);
+        start = cut;
         end = start + contentH;
+        while (b.bottom > end + 1) {
+          cuts.push(end);
+          start = end;
+          end = start + contentH;
+        }
       }
-    }
-    const bottom = blocks.length ? Math.max(...blocks.map((b) => b.bottom)) : full - margin;
-    const n = blocks.length
-      ? cuts.length + Math.max(0, bottom - start) / contentH
-      : Math.max(0, full - margin * 2) / contentH;
+      const bottom = blocks.length ? Math.max(...blocks.map((b) => b.bottom)) : full - margin;
+      const n = blocks.length
+        ? cuts.length + Math.max(0, bottom - start) / contentH
+        : Math.max(0, full - margin * 2) / contentH;
+      return { n, cuts, full };
+    };
+    const real = measure.current?.firstElementChild as HTMLElement | null;
+    const view = simulate(shown);
+    const n = real && real.offsetHeight ? simulate(real).n : view.n;
     setLocal(n);
-    setCuts(cuts.map((c) => Math.round(c)).join(','));
-    setH(Math.max(1123, Math.ceil(full)));
+    setCuts(n > 1.001 ? view.cuts.map((c) => Math.round(c)).join(',') : '');
+    setH(Math.max(1123, Math.ceil(view.full)));
   });
   useEffect(() => {
     setPages(pages);
@@ -257,6 +272,9 @@ export function Preview() {
         }}
       >
         <CvDocument profile={p} preview />
+      </div>
+      <div className="pv-measure" ref={measure} aria-hidden="true">
+        <CvDocument profile={p} />
       </div>
       <div
         className="preview-scroll"

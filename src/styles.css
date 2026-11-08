@@ -7358,6 +7358,14 @@ textarea.example-raw {
   gap: 8px;
   align-items: center;
 }
+.pv-measure {
+  position: absolute;
+  top: 0;
+  left: -10000px;
+  width: 794px;
+  visibility: hidden;
+  pointer-events: none;
+}
 .heads-toggle {
   margin-top: 10px;
   align-items: center;
