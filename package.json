@@ -31,7 +31,8 @@
     "test:sections": "esbuild scripts/check-sections.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/sections-test.mjs && node .sites-runtime/sections-test.mjs",
     "test:admin-insights": "node scripts/check-admin-insights.mjs",
     "format": "prettier --write app src lib db worker scripts \"*.{json,md}\" docs .vscode",
-    "format:check": "prettier --check app src lib db worker scripts \"*.{json,md}\" docs .vscode"
+    "format:check": "prettier --check app src lib db worker scripts \"*.{json,md}\" docs .vscode",
+    "ship": "npm run verify && npm run build && node scripts/prepare-cloudflare.mjs && node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
