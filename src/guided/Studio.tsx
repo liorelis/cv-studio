@@ -7,6 +7,7 @@ import { ContractionCheck, ContractionReview, contractionFields } from '../ui/Co
 import { BackupLoader } from './BackupLoader';
 import { formatPhone } from '../model/phone';
 import { nameCase, nameFix } from '../model/text';
+import { ym } from '../model/dates';
 import { ExistingCvImport } from '../import/ExistingCvImport';
 import { WorkRoles } from './WorkRoles';
 import { newCompanyRole, afterRoleTitle, companyRoles } from '../model/company-roles';
@@ -1170,6 +1171,18 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               {t('עד היום', 'Current')}
             </label>
           </div>
+          {(() => {
+            const a = ym(item.start),
+              e = ym(item.end);
+            return !item.current && a !== null && e !== null && e < a ? (
+              <p className="field-warning" role="status">
+                {t(
+                  'תאריך הסיום מוקדם מתאריך ההתחלה. כדאי לבדוק שלא התחלפו.',
+                  'The end date is before the start date. Check they are not swapped.',
+                )}
+              </p>
+            ) : null;
+          })()}
           <div className="hint-tip">
             <p>
               {t(
@@ -1228,7 +1241,23 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           {deleteThis(item)}
         </div>,
         () => nextQ('item-writing'),
-        () => nextQ(g.stage === 3 ? 'roles' : 'extras'),
+        () => {
+          // Going back from a role that was just added and left empty does not leave an "unfinished role" behind.
+          if (
+            !item.title.trim() &&
+            !item.org.trim() &&
+            !item.start.trim() &&
+            !item.end.trim() &&
+            !item.current &&
+            !item.notes.trim() &&
+            !item.bullets.some((b) => b.text.trim()) &&
+            !Object.keys(item.answers).length
+          )
+            update((d) => {
+              d.experience = d.experience.filter((x) => x.id !== item.id);
+            });
+          nextQ(g.stage === 3 ? 'roles' : 'extras');
+        },
         t(
           'מספיק לציין שנה. אפשר גם חודש ושנה בתבנית 2023-06.',
           'A year is enough. You can also use YYYY-MM, such as 2023-06.',
