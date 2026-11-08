@@ -117,7 +117,9 @@ export function Design({ guided = false }: { guided?: boolean }) {
   const high = findings.filter((f) => f.sev === 'high').length;
   const [busy, setBusy] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
-  const base = `${safeFileName(p.personal.name || 'CV', 40)} ${p.cvLang === 'he' ? 'קורות חיים' : 'CV'}`;
+  const cvWord = p.cvLang === 'he' ? 'קורות חיים' : 'CV';
+  // "Dana Levi CV", or just "CV" when there is no name yet (not "CV CV").
+  const base = p.personal.name.trim() ? `${safeFileName(p.personal.name, 40)} ${cvWord}` : cvWord;
   // Downloading is never blocked, but an empty CV gets a clear warning first.
   const noName = !p.personal.name.trim();
   const noContent =
