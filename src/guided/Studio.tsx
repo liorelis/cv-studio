@@ -6,6 +6,7 @@ import { CapsCheck, CapsReview, shoutingFields } from '../ui/CapsCheck';
 import { ContractionCheck, ContractionReview, contractionFields } from '../ui/ContractionCheck';
 import { BackupLoader } from './BackupLoader';
 import { formatPhone } from '../model/phone';
+import { nameCase } from '../model/text';
 import { ExistingCvImport } from '../import/ExistingCvImport';
 import { WorkRoles } from './WorkRoles';
 import { newCompanyRole, afterRoleTitle, companyRoles } from '../model/company-roles';
@@ -276,6 +277,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           onChange={(e) => onChange(e.target.value)}
           placeholder={example}
           autoComplete="off"
+          autoCapitalize={type === 'email' ? 'none' : undefined}
         />
       )}
       <small>
@@ -765,7 +767,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
                     p.personal.name,
                     (v) =>
                       update((d) => {
-                        d.personal.name = v;
+                        d.personal.name = nameCase(v);
                       }),
                     'Noa Cohen',
                   )}
@@ -785,7 +787,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
                     p.personal.name,
                     (v) =>
                       update((d) => {
-                        d.personal.name = v;
+                        d.personal.name = nameCase(v);
                       }),
                     'נועה כהן',
                   )}
@@ -817,7 +819,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           p.personal.name,
           (v) =>
             update((d) => {
-              d.personal.name = v;
+              d.personal.name = nameCase(v);
             }),
           ex,
         ),
@@ -833,7 +835,8 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           p.personal[id],
           (v) =>
             update((d) => {
-              d.personal[id] = v;
+              // City names get capitals like a name ("ramat gan" -> "Ramat Gan"); an email reads cleaner in lowercase.
+              d.personal[id] = id === 'area' ? nameCase(v) : id === 'email' ? v.toLowerCase() : v;
             }),
           ex,
           type,

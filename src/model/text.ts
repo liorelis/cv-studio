@@ -58,6 +58,20 @@ export function titleCase(s: string): string {
   });
 }
 
+const NAME_PARTICLES = new Set(['de', 'da', 'di', 'du', 'del', 'van', 'von', 'la', 'le']);
+/** "lior elis" -> "Lior Elis" while typing a name. Only lowercase first letters change, so "McDonald" and "ORT" stay as written. */
+export function nameCase(s: string): string {
+  return s.replace(/(^|[\s\-'])([a-z])([a-z]*)/g, (m, before: string, first: string, rest: string, at: number) =>
+    at > 0 &&
+    before !== "'" &&
+    (NAME_PARTICLES.has(first + rest) ||
+      // The last word may still be "d" on its way to "de": wait until it can no longer be a particle.
+      (at + m.length === s.length && [...NAME_PARTICLES].some((x) => x.startsWith(first + rest))))
+      ? m
+      : before + first.toUpperCase() + rest,
+  );
+}
+
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */
 const CONTRACTIONS: Record<string, string> = {
   "i'm": 'I am',
