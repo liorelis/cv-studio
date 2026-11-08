@@ -13,6 +13,9 @@ const CONTENT_H = 1123 - MARGIN * 2;
 
 export function Preview() {
   const { p, setPages, update } = useApp();
+  // Fitting to one page also narrows the top and bottom margins to 10mm (38px), as in the PDF and Word.
+  const margin = p.design.fit ? 38 : MARGIN;
+  const contentH = 1123 - margin * 2;
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -57,8 +60,8 @@ export function Preview() {
       .filter((b) => b.bottom > b.top)
       .sort((a, b) => a.top - b.top);
     const cuts: number[] = [];
-    let start = MARGIN;
-    let end = start + CONTENT_H;
+    let start = margin;
+    let end = start + contentH;
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (b.bottom <= end + 1) continue;
@@ -74,24 +77,24 @@ export function Preview() {
       if (cut <= start + 1) cut = end;
       cuts.push(cut);
       start = cut;
-      end = start + CONTENT_H;
+      end = start + contentH;
       while (b.bottom > end + 1) {
         cuts.push(end);
         start = end;
-        end = start + CONTENT_H;
+        end = start + contentH;
       }
     }
-    const bottom = blocks.length ? Math.max(...blocks.map((b) => b.bottom)) : full - MARGIN;
+    const bottom = blocks.length ? Math.max(...blocks.map((b) => b.bottom)) : full - margin;
     const n = blocks.length
-      ? cuts.length + Math.max(0, bottom - start) / CONTENT_H
-      : Math.max(0, full - MARGIN * 2) / CONTENT_H;
+      ? cuts.length + Math.max(0, bottom - start) / contentH
+      : Math.max(0, full - margin * 2) / contentH;
     setLocal(n);
     setCuts(cuts.map((c) => Math.round(c)).join(','));
     setH(Math.max(1123, Math.ceil(full)));
   });
   useEffect(() => {
     setPages(pages);
-  }, [pages, setPages]);
+  }, [pages, setPages, margin]);
   useEffect(() => {
     const w = wrap.current;
     if (!w) return;

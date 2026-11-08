@@ -442,7 +442,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
   const two = d.template === 'twocol';
   return (
     <article
-      className={`cv-doc ${d.template}${headingsBeside(d) ? ' heads-side' : ''}`}
+      className={`cv-doc ${d.template}${headingsBeside(d) ? ' heads-side' : ''}${d.fit ? ' tight' : ''}`}
       dir={he ? 'rtl' : 'ltr'}
       lang={L}
       style={style}
