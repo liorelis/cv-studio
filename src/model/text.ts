@@ -61,14 +61,16 @@ export function titleCase(s: string): string {
 const NAME_PARTICLES = new Set(['de', 'da', 'di', 'du', 'del', 'van', 'von', 'la', 'le']);
 /** "lior elis" -> "Lior Elis" while typing a name. Only lowercase first letters change, so "McDonald" and "ORT" stay as written. */
 export function nameCase(s: string): string {
-  return s.replace(/(^|[\s\-'])([a-z])([a-z]*)/g, (m, before: string, first: string, rest: string, at: number) =>
-    at > 0 &&
-    before !== "'" &&
-    (NAME_PARTICLES.has(first + rest) ||
-      // The last word may still be "d" on its way to "de": wait until it can no longer be a particle.
-      (at + m.length === s.length && [...NAME_PARTICLES].some((x) => x.startsWith(first + rest))))
-      ? m
-      : before + first.toUpperCase() + rest,
+  return s.replace(
+    /(^|[\s\-'])([a-z])([a-z]*)/g,
+    (m, before: string, first: string, rest: string, at: number) =>
+      at > 0 &&
+      before !== "'" &&
+      (NAME_PARTICLES.has(first + rest) ||
+        // The last word may still be "d" on its way to "de": wait until it can no longer be a particle.
+        (at + m.length === s.length && [...NAME_PARTICLES].some((x) => x.startsWith(first + rest))))
+        ? m
+        : before + first.toUpperCase() + rest,
   );
 }
 
@@ -81,6 +83,18 @@ export function nameFix(s: string): string {
  * A line that does not end a sentence joins the next line when that line starts with a lowercase letter. */
 export function joinWrappedLines(s: string): string {
   return s.replace(/([^\s.!?:;])[ \t]*\n[ \t]*(?=[a-z])/g, '$1 ');
+}
+
+/** Lines of a role joined into one sentence run: "A; B; C." */
+export function compactLines(lines: string[]): string[] {
+  return lines.map((l, i) => {
+    // "...; Built reports" reads better as "...; built reports". "SAP" and "Excel" style words keep their capital.
+    const t =
+      i > 0 && /^[A-Z][a-z]+\b/.test(l) && !/^[A-Z][a-z]+\s+[A-Z]/.test(l)
+        ? l[0].toLowerCase() + l.slice(1)
+        : l;
+    return i < lines.length - 1 ? t.replace(/[.;]+$/, '') + ';' : /[.!?]$/.test(t) ? t : t + '.';
+  });
 }
 
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */

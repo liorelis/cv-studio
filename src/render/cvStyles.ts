@@ -169,7 +169,7 @@ const CV_CSS_RAW = `
 .cv-doc.minimal .cv-sec{margin-top:20pt}
 .cv-doc.minimal .cv-name{color:var(--cv-accent);font-size:var(--cv-name,26pt);font-weight:700;letter-spacing:.01em}
 .cv-doc.minimal .cv-sec>h2{border:0;border-bottom:.5pt solid var(--cv-accent);color:var(--cv-accent);letter-spacing:.14em;font-weight:700}
-.cv-doc.minimal .cv-dates{font-style:italic}
+.cv-doc.minimal .cv-dates{font-style:italic}.cv-doc .cv-compact p{margin:0}.cv-doc .cv-compact+.cv-compact{margin-top:calc(3pt*var(--s))}
 .cv-doc.minimal .cv-item{margin-bottom:12pt}
 .cv-doc li.hl-star{list-style:none}
 .cv-doc li.hl-star::before{content:'✦';color:var(--cv-accent);display:inline-block;width:1.15em;margin-inline-start:-1.15em;font-size:.85em;speak:never}

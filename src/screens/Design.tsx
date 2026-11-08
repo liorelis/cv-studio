@@ -471,6 +471,41 @@ export function Design({ guided = false }: { guided?: boolean }) {
               />
             </div>
           </Card>
+          {p.experience.filter((e) => e.show && e.bullets.some((b) => b.text.trim())).length >
+            1 && (
+            <Card title={t('תפקידים בשורה מרוכזת', 'Roles as one paragraph')}>
+              <p className="muted">
+                {t(
+                  'תפקיד מסומן יוצג כפסקה אחת: ארגון, תפקיד (שנים): השורות ברצף. חוסך מקום לתפקידים ישנים או פחות רלוונטיים.',
+                  'A ticked role prints as one paragraph: Organisation, Role (years): lines in a row. Saves space for older or less relevant roles.',
+                )}
+              </p>
+              <div className="compact-roles">
+                {p.experience
+                  .filter((e) => e.show && e.bullets.some((b) => b.text.trim()))
+                  .map((e) => (
+                    <label key={e.id}>
+                      <input
+                        type="checkbox"
+                        checked={!!e.compact}
+                        onChange={(ev) =>
+                          update((d) => {
+                            const x = d.experience.find((y) => y.id === e.id);
+                            if (!x) return;
+                            if (ev.target.checked) x.compact = true;
+                            else delete x.compact;
+                          })
+                        }
+                      />
+                      <bdi>
+                        {[e.title.trim(), e.org.trim()].filter(Boolean).join(', ') ||
+                          t('ללא שם', 'Untitled')}
+                      </bdi>
+                    </label>
+                  ))}
+              </div>
+            </Card>
+          )}
           {!guided && (
             <Card title={t('סדר החלקים ומה להציג', 'Section order and visibility')} helpKey="order">
               <SectionOrder />
