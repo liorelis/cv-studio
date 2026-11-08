@@ -200,6 +200,42 @@ export function OnePage() {
           ? { label: t('לכישורים', 'Go to skills'), run: () => open(8, 'skills') }
           : { label: t('לתקציר', 'Go to summary'), run: () => open(6, 'summary') },
     });
+  // Older roles (not the most recent one) can print as a single paragraph instead of a bullet list.
+  const condensable = shown
+    .filter(
+      (e) => e.kind === 'work' && !e.compact && e.bullets.filter((b) => b.text.trim()).length > 1,
+    )
+    .slice(1);
+  if (condensable.length) {
+    const e = condensable[0];
+    tips.push({
+      key: `c-${e.id}`,
+      text: t(
+        `אפשר להציג את ${label(e)} כפסקה אחת מרוכזת במקום רשימה. חוסך כמה שורות, והתוכן נשאר.`,
+        `"${label(e)}" can print as one compact paragraph instead of a list. Saves a few lines; the content stays.`,
+      ),
+      act: {
+        label: t('לשורה מרוכזת', 'Make compact'),
+        run: () => {
+          update((d) => {
+            const x = d.experience.find((y) => y.id === e.id);
+            if (x) x.compact = true;
+          });
+          toast(
+            t(
+              'התפקיד מוצג כפסקה מרוכזת. אפשר לשנות בשלב העיצוב.',
+              'The role now prints as one paragraph. You can change this in Design.',
+            ),
+            () =>
+              update((d) => {
+                const x = d.experience.find((y) => y.id === e.id);
+                if (x) delete x.compact;
+              }),
+          );
+        },
+      },
+    });
+  }
   const year = new Date().getFullYear();
   const ended = (e: Profile['experience'][number]) =>
     e.current ? year : parseInt((e.end.match(/\d{4}/) || ['0'])[0], 10);

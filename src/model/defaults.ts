@@ -317,6 +317,7 @@ export function normalizeProfile(raw: unknown): Profile {
           };
         }),
         show: bool(o.show, true),
+        ...(o.compact === true ? { compact: true } : {}),
       };
     }),
     education: arr(r.education).map((x) => {

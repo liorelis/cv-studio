@@ -5,7 +5,7 @@ import { emphasisParts } from '../model/emphasis';
 import { groupSkills } from '../model/skill-groups';
 import { companyRoles } from '../model/company-roles';
 import { formatPhone } from '../model/phone';
-import { plainContent, plainPunctuation, displayCvText } from '../model/text';
+import { plainContent, plainPunctuation, displayCvText, compactLines } from '../model/text';
 import { isFresh } from './fresh';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
@@ -184,6 +184,40 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
       : [e.org.trim(), e.location.trim()].filter(Boolean).join(', ');
     const editing =
       preview && profile.guide?.item === e.id && !!profile.guide?.question?.startsWith('item-');
+    if (e.compact && lines.length) {
+      const head = [org, e.title.trim()].filter(Boolean).join(', ');
+      const dates = workRange(e.start, e.end, e.current, L, clash.has(e.id));
+      const texts = compactLines(lines.map((b) => b.text.trim()));
+      return (
+        <div
+          className={`cv-item cv-compact${editing ? ' cv-editing' : ''}`}
+          key={e.id}
+          data-edit-item={preview ? e.id : undefined}
+          data-edit-kind={preview ? e.kind : undefined}
+          tabIndex={preview ? 0 : undefined}
+        >
+          <p>
+            <b>
+              {tx(head)}
+              {dates && (
+                <>
+                  {' ('}
+                  <bdi>{dates}</bdi>
+                  {')'}
+                </>
+              )}
+              :
+            </b>{' '}
+            {lines.map((b, i) => (
+              <Fragment key={b.id}>
+                {i > 0 && ' '}
+                {rich(texts[i], `bullet:${e.id}:${b.id}`)}
+              </Fragment>
+            ))}
+          </p>
+        </div>
+      );
+    }
     return (
       <div
         className={`cv-item${editing ? ' cv-editing' : ''}`}

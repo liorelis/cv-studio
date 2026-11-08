@@ -2,7 +2,7 @@ import { emphasisParts } from '../model/emphasis';
 import { groupSkills } from '../model/skill-groups';
 import { companyRoles } from '../model/company-roles';
 import { formatPhone } from '../model/phone';
-import { plainPunctuation, displayCvText } from '../model/text';
+import { plainPunctuation, displayCvText, compactLines } from '../model/text';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 // Word export, built by hand (WordprocessingML) so it stays small and fully
 // RTL-aware. Arial for sans fonts and Times New Roman for the serif font, since
@@ -418,7 +418,28 @@ export function docxParts(p: Profile): Record<string, string> {
           P.push(
             para(run(group.name, { b: true }), { keepNext: true, before: sp(100), after: sp(40) }),
           );
-        group.items.forEach((e) =>
+        group.items.forEach((e) => {
+          const lines = e.bullets.filter((b) => b.text.trim());
+          if (e.compact && lines.length) {
+            const head = [
+              grouped
+                ? e.location.trim()
+                : [e.org.trim(), e.location.trim()].filter(Boolean).join(', '),
+              e.title.trim(),
+            ]
+              .filter(Boolean)
+              .join(', ');
+            const dates = workRange(e.start, e.end, e.current, L, clash.has(e.id));
+            const texts = compactLines(lines.map((b) => b.text.trim()));
+            P.push(
+              para(
+                run(`${head}${dates ? ` (${dates})` : ''}:`, { b: true }) +
+                  lines.map((b, i) => run(' ') + rich(texts[i], `bullet:${e.id}:${b.id}`)).join(''),
+                { after: sp(60) },
+              ),
+            );
+            return;
+          }
           item(
             e.title.trim() || (grouped ? '' : e.org.trim()),
             grouped
@@ -433,8 +454,8 @@ export function docxParts(p: Profile): Record<string, string> {
             e.bullets.filter((b) => b.text.trim()).map((b) => `bullet:${e.id}:${b.id}`),
             `company:${e.id}`,
             e.bullets.filter((b) => b.text.trim()).map((b) => b.style),
-          ),
-        );
+          );
+        });
       });
     if (grid) {
       const parts = P.splice(start);

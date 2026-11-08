@@ -62,6 +62,8 @@ export interface ExperienceItem {
   declined: string[];
   bullets: Bullet[];
   show: boolean;
+  /** Printed as one paragraph: "Org, Title (years): line; line." Saves space for older roles. */
+  compact?: boolean;
 }
 
 export type EduKind = 'degree' | 'course' | 'school' | 'other';
