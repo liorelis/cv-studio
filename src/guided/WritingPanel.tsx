@@ -1,3 +1,4 @@
+import { joinWrappedLines } from '../model/text';
 import { BoldLine } from '../ui/BoldTools';
 import { LineRewrite } from '../ui/LineRewrite';
 import { LineStyleMenu } from '../ui/LineStyleMenu';
@@ -425,7 +426,7 @@ export function Writing({ item }: { item: ExperienceItem }) {
               disabled={!proposal.trim() || (target === 'chat' ? !verified : issues.length > 0)}
               onClick={() => {
                 if (target === 'chat') {
-                  const texts = proposal
+                  const texts = joinWrappedLines(proposal)
                     .split('\n')
                     .map((s) => s.replace(/^[-•*]\s*/, '').trim())
                     .filter(Boolean);

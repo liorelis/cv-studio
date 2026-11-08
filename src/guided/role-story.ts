@@ -1,3 +1,4 @@
+import { joinWrappedLines } from '../model/text';
 import { plainPunctuation } from '../model/text';
 import { meaningPreserved } from '../phrasing/facts';
 import type { ExperienceItem, Lang } from '../model/types';
@@ -60,7 +61,7 @@ export function storyLines(item: ExperienceItem, lang: Lang): { text: string; or
   for (const key of [STORY_KEYS[2], STORY_KEYS[1], STORY_KEYS[0]]) {
     const answer = item.answers[key]?.value;
     if (typeof answer !== 'string') continue;
-    for (const original of answer
+    for (const original of joinWrappedLines(answer)
       .split(/\n+/)
       .map((s) => s.trim())
       .filter(Boolean)) {

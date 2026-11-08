@@ -77,6 +77,12 @@ export function nameFix(s: string): string {
   return !/[a-z]/.test(s) && /[A-Z][^A-Z]*[A-Z]/.test(s) ? nameCase(s.toLowerCase()) : nameCase(s);
 }
 
+/** Text copied from a PDF or Word keeps its line wraps: "...across 100+ bank\naccounts." is one sentence.
+ * A line that does not end a sentence joins the next line when that line starts with a lowercase letter. */
+export function joinWrappedLines(s: string): string {
+  return s.replace(/([^\s.!?:;])[ \t]*\n[ \t]*(?=[a-z])/g, '$1 ');
+}
+
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */
 const CONTRACTIONS: Record<string, string> = {
   "i'm": 'I am',
