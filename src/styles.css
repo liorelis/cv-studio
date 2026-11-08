@@ -7349,6 +7349,15 @@ textarea.example-raw {
 .one-page-tips li span {
   margin-inline-end: 8px;
 }
+.compact-roles {
+  display: grid;
+  gap: 6px;
+}
+.compact-roles label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
 .heads-toggle {
   margin-top: 10px;
   align-items: center;
@@ -7768,12 +7777,3 @@ textarea.example-raw {
   color: #6f7484;
 }
 
-.compact-roles {
-  display: grid;
-  gap: 6px;
-}
-.compact-roles label {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
