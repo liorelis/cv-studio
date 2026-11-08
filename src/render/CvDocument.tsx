@@ -474,6 +474,11 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
   );
   const secs = sectionsToRender(p, preview);
   const two = d.template === 'twocol';
+  const refs = d.references && (
+    <p className="cv-refs">
+      {he ? 'ממליצים יינתנו לפי דרישה' : 'References available upon request'}
+    </p>
+  );
   return (
     <article
       className={`cv-doc ${d.template}${headingsBeside(d) ? ' heads-side' : ''}${d.fit ? ' tight' : ''}`}
@@ -489,12 +494,14 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
           </div>
           <div className="cv-main">
             {secs.filter((s) => !SIDE_SECTIONS.includes(s)).map(section)}
+            {refs}
           </div>
         </>
       ) : (
         <>
           {header}
           {secs.map(section)}
+          {refs}
         </>
       )}
     </article>

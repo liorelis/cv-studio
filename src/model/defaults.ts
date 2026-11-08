@@ -393,6 +393,7 @@ export function normalizeProfile(raw: unknown): Profile {
         : {}),
       ...([20, 22, 24].includes(d.nameSize as number) ? { nameSize: d.nameSize as number } : {}),
       ...(d.ink === 'black' || d.ink === 'bluegray' ? { ink: d.ink } : {}),
+      ...(d.references === true ? { references: true } : {}),
       ...(typeof d.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(d.color)
         ? { color: d.color.toUpperCase() }
         : {}),

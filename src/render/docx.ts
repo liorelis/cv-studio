@@ -492,6 +492,18 @@ export function docxParts(p: Profile): Record<string, string> {
     P.push(
       '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>',
     );
+  if (p.design.references)
+    P.push(
+      para(
+        run(L === 'he' ? 'ממליצים יינתנו לפי דרישה' : 'References available upon request', {
+          sz: 20,
+          color: '555555',
+        }),
+        {
+          before: sp(160),
+        },
+      ),
+    );
 
   const W =
     'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';

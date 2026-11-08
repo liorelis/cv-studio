@@ -139,6 +139,8 @@ export interface Design {
   ink?: 'black' | 'bluegray';
   /** The person's own accent colour (#RRGGBB); unset uses the template colour. */
   color?: string;
+  /** Adds "References available upon request" at the end of the CV. */
+  references?: boolean;
   order: SectionId[];
   hidden: SectionId[];
 }

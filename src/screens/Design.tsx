@@ -358,6 +358,27 @@ export function Design({ guided = false }: { guided?: boolean }) {
                 </button>
               </div>
             )}
+            <label className="refs-toggle">
+              <input
+                type="checkbox"
+                checked={!!p.design.references}
+                onChange={(e) =>
+                  update((d) => {
+                    if (e.target.checked) d.design.references = true;
+                    else delete d.design.references;
+                  })
+                }
+              />
+              {p.cvLang === 'he'
+                ? t(
+                    'להוסיף בסוף: "ממליצים יינתנו לפי דרישה"',
+                    'Add at the end: "ממליצים יינתנו לפי דרישה"',
+                  )
+                : t(
+                    'להוסיף בסוף: "References available upon request"',
+                    'Add at the end: "References available upon request"',
+                  )}
+            </label>
           </Card>
           <Card title={t('צבע', 'Colour')}>
             <div
