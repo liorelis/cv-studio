@@ -7767,3 +7767,11 @@ textarea.example-raw {
 .guided-studio.dark-mode textarea::placeholder {
   color: #6f7484;
 }
+
+.refs-toggle {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+  font-size: 0.95rem;
+}
