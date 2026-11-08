@@ -6,7 +6,7 @@ import { CapsCheck, CapsReview, shoutingFields } from '../ui/CapsCheck';
 import { ContractionCheck, ContractionReview, contractionFields } from '../ui/ContractionCheck';
 import { BackupLoader } from './BackupLoader';
 import { formatPhone } from '../model/phone';
-import { nameCase } from '../model/text';
+import { nameCase, nameFix } from '../model/text';
 import { ExistingCvImport } from '../import/ExistingCvImport';
 import { WorkRoles } from './WorkRoles';
 import { newCompanyRole, afterRoleTitle, companyRoles } from '../model/company-roles';
@@ -258,6 +258,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
     example: string,
     type = 'text',
     area = false,
+    onBlur?: (v: string) => void,
   ) => (
     <label className="fld">
       <span className="sr">{label}</span>
@@ -278,6 +279,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           placeholder={example}
           autoComplete="off"
           autoCapitalize={type === 'email' ? 'none' : undefined}
+          onBlur={onBlur && ((e) => onBlur(e.target.value))}
         />
       )}
       <small>
@@ -822,6 +824,12 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               d.personal.name = nameCase(v);
             }),
           ex,
+          'text',
+          false,
+          (v) =>
+            update((d) => {
+              d.personal.name = nameFix(v);
+            }),
         ),
         () => nextQ('contact'),
         () => nextQ('language'),
@@ -840,6 +848,13 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             }),
           ex,
           type,
+          false,
+          id === 'area'
+            ? (v) =>
+                update((d) => {
+                  d.personal.area = nameFix(v);
+                })
+            : undefined,
         );
       body = ask(
         t('איך יוכלו לחזור אליכם?', 'How can employers reach you?'),

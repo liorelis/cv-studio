@@ -72,6 +72,11 @@ export function nameCase(s: string): string {
   );
 }
 
+/** A name or city typed in capitals, "RAMAT GAN" -> "Ramat Gan". Used when leaving the field and on load, not on every key. */
+export function nameFix(s: string): string {
+  return !/[a-z]/.test(s) && /[A-Z][^A-Z]*[A-Z]/.test(s) ? nameCase(s.toLowerCase()) : nameCase(s);
+}
+
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */
 const CONTRACTIONS: Record<string, string> = {
   "i'm": 'I am',
