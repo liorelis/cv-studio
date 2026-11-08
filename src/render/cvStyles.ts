@@ -217,7 +217,7 @@ const CV_CSS_RAW = `
 .cv-doc.twocol .cv-main>.cv-sec:first-child{margin-top:0}
 .cv-doc.twocol .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:.06em;border:0;border-bottom:1pt solid var(--cv-accent);padding-bottom:2pt;margin:0 0 calc(6pt*var(--s))}
 /* Fit to one page: top and bottom margins narrow from 14mm to 10mm */
-.cv-doc .cv-refs{margin:10pt 0 0;font-size:10pt;color:#555}.cv-doc[dir=ltr] .cv-refs{font-style:italic}.cv-doc.tight{padding-top:10mm;padding-bottom:10mm}
+.cv-doc .cv-refs{margin:10pt 0 0;font-size:10pt;color:#555;grid-column:1/-1}.cv-doc[dir=ltr] .cv-refs{font-style:italic}.cv-doc.tight{padding-top:10mm;padding-bottom:10mm}
 /* Skill rows: same line spacing as the text, and a gap that tightens with Compact spacing. Doubled class to outrank the template rules above. */
 .cv-doc.cv-doc p.cv-skill-group{line-height:inherit}.cv-doc.cv-doc p.cv-skill-group+p.cv-skill-group{margin-top:calc(3pt*var(--s))}
 .cv-doc.has-ink .cv-name,.cv-doc.has-ink .cv-sec>h2{color:var(--cv-ink)}
