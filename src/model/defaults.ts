@@ -1,5 +1,5 @@
 import { normalizeEmphasis } from './emphasis';
-import { plainContent } from './text';
+import { nameCase, plainContent } from './text';
 import { uniqueLanguages } from './languages';
 import type {
   Design,
@@ -238,10 +238,10 @@ export function normalizeProfile(raw: unknown): Profile {
       jobAd: str(g.jobAd, 20000),
     },
     personal: {
-      name: str(p.name, 200),
+      name: nameCase(str(p.name, 200)),
       email: str(p.email, 200),
       phone: str(p.phone, 60),
-      area: str(p.area, 200),
+      area: nameCase(str(p.area, 200)),
       ...(typeof p.photo === 'string' &&
       p.photo.length < 400000 &&
       /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(p.photo)
