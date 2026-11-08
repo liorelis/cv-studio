@@ -135,7 +135,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
   const pdf = async () => {
     trackUsage('export_pdf');
     if (canPrint()) {
-      printPage();
+      printPage(base);
       return;
     }
     // Inside the Claude preview the print dialog is blocked: hand over a print-ready page instead.

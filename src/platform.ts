@@ -50,8 +50,16 @@ export async function saveFile(
   }
 }
 
-export function printPage(): void {
-  window.print();
+/** Prints the page. `title` becomes the suggested PDF file name ("Dana Levi CV"), then the page title is restored. */
+export function printPage(title?: string): void {
+  const previous = document.title;
+  if (title) document.title = title;
+  try {
+    window.print();
+  } finally {
+    // Some browsers read the title after print() returns, so restore it a moment later.
+    if (title) setTimeout(() => (document.title = previous), 1000);
+  }
 }
 
 /** A file name without characters systems reject, at most `max` characters, cut between words when possible
