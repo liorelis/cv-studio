@@ -144,7 +144,10 @@ export function workRange(
   lang: Lang,
   months: boolean,
 ): string {
-  if (!months || !hasMonth(start) || (!current && !hasMonth(end)))
+  // A role that started and ended in the same year shows months too: "2023" alone hides how long it was.
+  const [a, b] = [ym(start), ym(end)];
+  const sameYear = !current && valid(a) && valid(b) && Math.floor(a! / 12) === Math.floor(b! / 12);
+  if (!(months || sameYear) || !hasMonth(start) || (!current && !hasMonth(end)))
     return workYearRange(start, end, current, lang);
   return dateRange(start, end, current, lang);
 }
