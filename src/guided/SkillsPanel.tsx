@@ -26,6 +26,9 @@ import {
 import { joinSkill } from '../model/skill-groups';
 import { displayCvText } from '../model/text';
 
+// Compare the skill itself, not "Section: skill", so "Excel" and "אקסל" count as the same skill.
+const skillAlias = (s: string) => catalogueKey(splitSkill(s)?.text || s);
+
 export function SkillsPanel() {
   const { p, update, toast } = useApp();
   const t = useT();
@@ -146,7 +149,8 @@ export function SkillsPanel() {
     const plan = planSkillPaste(
       p.skills,
       items.map((i) => joinSkill(i.label, i.text)),
-      catalogueKey,
+      // Compare the skill itself, not "Section: skill", so "Excel" and "אקסל" are seen as the same.
+      skillAlias,
     );
     AskFor(null);
     if (plan.similar.length) Pending({ plan, choices: plan.similar.map(() => 'existing'), labels });
@@ -169,7 +173,7 @@ export function SkillsPanel() {
       el.querySelector<HTMLElement>('button')?.focus({ preventScroll: true });
     }
   }, [!!askFor, !!pending]);
-  const dupes = findSkillDuplicates(p.skills, catalogueKey);
+  const dupes = findSkillDuplicates(p.skills, skillAlias);
   const toggle = (option: SkillOption) => {
     const selected = selectedValue(option, p.skills);
     if (selected) remove(selected);
@@ -443,7 +447,7 @@ export function SkillsPanel() {
             className="btn small"
             onClick={() =>
               replaceAll(
-                cleanSkillList(p.skills, catalogueKey),
+                cleanSkillList(p.skills, skillAlias),
                 t(
                   'הכפילויות הוסרו. השארנו את הראשון מכל זוג.',
                   'Duplicates removed. The first of each was kept.',
