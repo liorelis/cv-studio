@@ -22,7 +22,7 @@ import { INITIAL_GUIDE, Studio } from './guided/Studio';
 import { startEditorSession, ownsEditor, onEditorConflict } from './model/editor-session';
 import { guideFromHash, legacyStep } from './model/navigation';
 import { NavigationSync } from './guided/NavigationSync';
-import { saveFile } from './platform';
+import { safeFileName, saveFile } from './platform';
 
 export default function App() {
   const [initial, setInitial] = useState<{ profile: Profile; savedAt: number } | null>(null);
@@ -153,6 +153,26 @@ function ResumeEditor({ initial, initialSavedAt }: { initial: Profile; initialSa
   useEffect(() => {
     trackUsage('visit');
   }, []);
+  // "Save as PDF" names the file after the page title: use the person's name, not "CV Studio".
+  useEffect(() => {
+    const name = profile.personal.name.trim();
+    const cvWord = profile.cvLang === 'he' ? 'קורות חיים' : 'CV';
+    const title = name ? `${safeFileName(name, 40)} ${cvWord}` : cvWord;
+    let previous = '';
+    const before = () => {
+      previous = document.title;
+      document.title = title;
+    };
+    const after = () => {
+      if (previous) document.title = previous;
+    };
+    window.addEventListener('beforeprint', before);
+    window.addEventListener('afterprint', after);
+    return () => {
+      window.removeEventListener('beforeprint', before);
+      window.removeEventListener('afterprint', after);
+    };
+  }, [profile.personal.name, profile.cvLang]);
   useEffect(() => {
     if (profile.step > 0) trackUsage('started');
     if (
