@@ -1530,7 +1530,10 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           'note',
         ],
         note: [
-          t('יש משהו בולט מהלימודים? (לא חובה)', 'Anything notable from your studies? (optional)'),
+          t(
+            'ממוצע, הצטיינות או משהו בולט מהלימודים? (לא חובה)',
+            'GPA, honours or anything notable from your studies? (optional)',
+          ),
           t(
             'למשל: ממוצע 90, הצטיינות דיקן, פרויקט גמר בנושא חוויית משתמש',
             'For example: GPA 90, Dean’s list, final project on user experience',
