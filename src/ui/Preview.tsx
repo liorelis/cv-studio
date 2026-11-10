@@ -15,7 +15,8 @@ export function Preview() {
   const { p, setPages, update } = useApp();
   // Fitting to one page also narrows the top and bottom margins to 10mm (38px), as in the PDF and Word.
   const margin = p.design.fit ? 38 : MARGIN;
-  const contentH = 1123 - margin * 2;
+  // A few pixels of safety: printers round line heights up, so a page filled to the last pixel spills.
+  const contentH = 1123 - margin * 2 - 4;
   const t = useT();
   const wrap = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -53,7 +54,7 @@ export function Preview() {
         : '';
       const blocks = Array.from(
         el.querySelectorAll<HTMLElement>(
-          '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-inline,.cv-sec>p,.cv-compact,.cv-refs' +
+          '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-inline,.cv-sec>p,.cv-sec-body>p,.cv-compact,.cv-refs' +
             (whole ? ',' + whole : ''),
         ),
       )
