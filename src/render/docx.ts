@@ -71,7 +71,7 @@ export function docxParts(p: Profile): Record<string, string> {
   const run = (t: string, o: { b?: boolean; sz?: number; color?: string } = {}) => {
     let text = plainPunctuation(rtl ? fixBidi(displayCvText(t)) : displayCvText(t));
     // An English line in a Hebrew document: keep its closing full stop or colon at the end of the English text.
-    if (rtl && !HEB.test(text) && /[A-Za-z]/.test(text)) text = text.replace(/([.!?:;,]+)(\s*)$/, '$1\u200E$2');
+    if (rtl && !HEB.test(text) && /[A-Za-z]/.test(text)) text = text.replace(/([.!?:;,]+)(\s*)$/, '$1$2\u200E');
     const sz = Math.round((o.sz ?? body) * fit);
     return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${o.b ? '<w:b/><w:bCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${rtl && HEB.test(text) ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
   };
