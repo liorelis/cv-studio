@@ -212,7 +212,7 @@ const CV_CSS_RAW = `
 .cv-doc.twocol .cv-target{font-size:11.5pt;font-weight:700;margin-top:4pt;color:#1f1f1f}
 .cv-doc.twocol .cv-contact{display:flex;flex-direction:column;gap:3pt;font-size:10pt;margin-top:8pt;color:#1f1f1f}
 .cv-doc.twocol .cv-contact .cv-sep,.cv-doc.twocol .cv-side .cv-inline .cv-sep{display:none}
-.cv-doc.twocol .cv-side .cv-inline{display:flex;flex-direction:column;gap:2pt}
+.cv-doc.twocol .cv-side .cv-inline{display:flex;flex-direction:column;gap:2pt}/* Phone, email and links line up on the reading side, also when they are LTR text in a Hebrew CV. */.cv-doc.twocol .cv-contact,.cv-doc.twocol .cv-side .cv-inline{align-items:flex-start}
 .cv-doc.twocol .cv-sec{margin-top:calc(10pt*var(--s))}
 .cv-doc.twocol .cv-main>.cv-sec:first-child{margin-top:0}
 .cv-doc.twocol .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:.06em;border:0;border-bottom:1pt solid var(--cv-accent);padding-bottom:2pt;margin:0 0 calc(6pt*var(--s))}

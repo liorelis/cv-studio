@@ -7373,6 +7373,8 @@ textarea.example-raw {
 }
 .pv-measure > .cv-doc {
   width: 794px;
+  min-width: 794px;
+  max-width: none;
   box-sizing: border-box;
 }
 .pdf-note {
@@ -7850,4 +7852,40 @@ textarea.example-raw {
 }
 .nowrap {
   white-space: nowrap;
+}
+
+/* Phones: 16px fields so iPhone does not zoom in when a field is tapped (and stay zoomed). */
+@media (max-width: 720px), (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='color']):not([type='range']),
+  select,
+  textarea,
+  .guided-studio .mobile-stage-picker select {
+    font-size: 16px;
+  }
+}
+/* Phones: the "My draft" menu opens inside the screen instead of past its edge. */
+@media (max-width: 720px) {
+  .draft-tools[open] .draft-tools-body {
+    position: fixed;
+    top: 64px;
+    inset-inline: 12px;
+    width: auto;
+    max-height: calc(100vh - 80px);
+    overflow: auto;
+    z-index: 50;
+  }
+  .guided-footer a {
+    display: inline-block;
+    padding: 8px 4px;
+  }
+}
+/* Narrow phones (360px): the header fits without a sideways scroll. */
+@media (max-width: 380px) {
+  .guided-top {
+    gap: 6px;
+  }
+  .guided-top .brand,
+  .guided-top .logo {
+    font-size: 17px;
+  }
 }

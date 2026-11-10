@@ -202,7 +202,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
               {dates && (
                 <>
                   {' ('}
-                  <bdi>{dates}</bdi>
+                  <bdi dir={L === 'he' ? 'rtl' : 'ltr'}>{dates}</bdi>
                   {')'}
                 </>
               )}
@@ -234,7 +234,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         )}
         <div className="cv-item-head cv-work-head">
           <div className="cv-dates">
-            <bdi>{workRange(e.start, e.end, e.current, L, clash.has(e.id))}</bdi>
+            <bdi dir={L === 'he' ? 'rtl' : 'ltr'}>{workRange(e.start, e.end, e.current, L, clash.has(e.id))}</bdi>
           </div>
           <div className="cv-item-title">
             <b>
@@ -321,7 +321,10 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
                 <span> | {tx(e.institution.trim())}</span>
               ) : null}
             </div>
-            <div className="cv-dates">{dateRange(e.start, e.end, false, L)}</div>
+            <div className="cv-dates">
+              {/* In a Hebrew CV the start date is read first, on the right, as in Word. */}
+              <bdi dir={L === 'he' ? 'rtl' : 'ltr'}>{dateRange(e.start, e.end, false, L)}</bdi>
+            </div>
           </div>
           {e.note.trim() && <p className="cv-note">{rich(e.note.trim(), `education:${e.id}`)}</p>}
         </div>
