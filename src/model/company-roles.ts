@@ -1,5 +1,5 @@
 import { newExperience } from './defaults';
-import { byRecency } from './dates';
+import { byPlace } from './dates';
 import type { ExperienceItem } from './types';
 export const companyKey = (name: string) => name.trim().replace(/\s+/g, ' ').toLocaleLowerCase();
 export interface CompanyRoles {
@@ -10,7 +10,7 @@ export interface CompanyRoles {
 /** Group work roles only. Keep every role, date and bullet intact. */
 export function companyRoles(items: ExperienceItem[]): CompanyRoles[] {
   const groups = new Map<string, CompanyRoles>();
-  for (const item of [...items].sort(byRecency)) {
+  for (const item of [...items].sort(byPlace)) {
     const name = item.org.trim();
     const key = item.kind === 'work' && name ? 'company:' + companyKey(name) : 'item:' + item.id;
     const group = groups.get(key);

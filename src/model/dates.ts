@@ -41,6 +41,16 @@ export function dateRange(start: string, end: string, current: boolean, lang: La
 /** Start date descending, then end date descending. Current is latest only for an equal start.
  * Missing/unreadable dates sort after known dates. This rule is shared by preview, Word and summary.
  */
+/** Manual order first (items the user placed), then newest first. */
+export function byPlace<T extends { start: string; end: string; current?: boolean; rank?: number }>(
+  a: T,
+  b: T,
+): number {
+  const r = (x: T) => (typeof x.rank === 'number' ? x.rank : Infinity);
+  const d = r(a) - r(b);
+  return Number.isNaN(d) || d === 0 ? byRecency(a, b) : d;
+}
+
 export function byRecency<T extends { start: string; end: string; current?: boolean }>(
   a: T,
   b: T,

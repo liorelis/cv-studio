@@ -141,40 +141,7 @@ export function Writing({ item }: { item: ExperienceItem }) {
   const example = currentCue.examples[0]?.[p.cvLang] || '';
   return (
     <div className="writing-workspace" ref={top}>
-      <label className="mobile-writing-picker">
-        <span>{t('איך נעזור בכתיבה?', 'How can we help with writing?')}</span>
-        <select
-          value={mode}
-          onChange={(e) => {
-            M(e.target.value as typeof mode);
-            cancel();
-            Prompt(privatePrompt(p, item, ''));
-          }}
-        >
-          <option value="questions">{t('לענות על שאלות', 'Answer questions')}</option>
-          <option value="chat">{t('לשפר בצ׳אט שלי', 'Use my chat')}</option>
-        </select>
-      </label>
-      <div className="writing-modes" aria-label={t('בחירת עזרה בכתיבה', 'Choose writing help')}>
-        {[
-          ['questions', t('1 · לענות על שאלות', '1 · Answer questions')],
-          ['chat', t('2 · לשפר בצ׳אט שלי', '2 · Use my chat')],
-        ].map(([id, label]) => (
-          <button
-            type="button"
-            className="btn"
-            aria-pressed={mode === id}
-            key={id}
-            onClick={() => {
-              M(id as typeof mode);
-              cancel();
-              Prompt(privatePrompt(p, item, ''));
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
+      {/* Only the guided questions are offered; the "use my chat" mode was removed by request. */}
       {!proposal && !follow && mode === 'questions' && <RoleStory item={item} />}
       {!proposal && !follow && mode === 'rewrite' && (
         <div className="one-question">

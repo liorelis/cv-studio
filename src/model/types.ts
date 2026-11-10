@@ -64,6 +64,8 @@ export interface ExperienceItem {
   show: boolean;
   /** Printed as one paragraph: "Org, Title (years): line; line." Saves space for older roles. */
   compact?: boolean;
+  /** Manual position inside its section (0 = first). Without it, newest first. */
+  rank?: number;
 }
 
 export type EduKind = 'degree' | 'course' | 'school' | 'other';
