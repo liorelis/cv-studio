@@ -37,7 +37,7 @@ export function ExistingCvImport() {
         'The import file is too large. The limit is 500KB.',
       ),
       json: t(
-        'לא הצלחנו לקרוא את ה-JSON. העתיקו רק את הקוד שהצ׳אט החזיר או בחרו בקובץ שהכין.',
+        'לא הצלחנו לקרוא את ה-⁠JSON. העתיקו רק את הקוד שהצ׳אט החזיר או בחרו בקובץ שהכין.',
         'We could not read the JSON. Paste only the returned JSON or select the generated file.',
       ),
       format: t(
@@ -131,7 +131,7 @@ export function ExistingCvImport() {
   return (
     <details ref={root} className="existing-cv-import">
       <summary>
-        {t('כבר יש לי קורות חיים ב-PDF או ב-Word', 'I already have a PDF or Word CV')}
+        {t('כבר יש לי קורות חיים ב-⁠PDF או ב-⁠Word', 'I already have a PDF or Word CV')}
       </summary>
       <div className="existing-cv-body">
         <h2>{t('ממשיכים מהמסמך שכבר יש לכם', 'Start with the CV you already have')}</h2>
@@ -208,7 +208,7 @@ export function ExistingCvImport() {
           </button>
           <small>
             {t(
-              'כאן מעלים JSON בלבד. את ה-PDF או ה-Word מצרפים לצ׳אט. הקובץ המיובא נקרא במכשיר ואינו נשלח לשרת האתר.',
+              'כאן מעלים JSON בלבד. את ה-⁠PDF או ה-⁠Word מצרפים לצ׳אט. הקובץ המיובא נקרא במכשיר ואינו נשלח לשרת האתר.',
               'Import JSON here. Attach PDF or Word in your chat. The import is read locally and is not sent to this site’s server.',
             )}
           </small>
@@ -246,7 +246,7 @@ export function ExistingCvImport() {
             )}
           </summary>
           <label className="fld">
-            <span>{t('קוד ה-JSON מהצ׳אט', 'JSON from your chat')}</span>
+            <span>{t('קוד ה-⁠JSON מהצ׳אט', 'JSON from your chat')}</span>
             <textarea
               value={json}
               onChange={(e) => {

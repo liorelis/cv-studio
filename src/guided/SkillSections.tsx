@@ -83,7 +83,7 @@ export function SkillSections() {
     const clean = name.replace(/[:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
     if (!clean) return;
     if (sections.some((x) => key(x) === key(clean))) {
-      toast(t('הסקשן כבר קיים', 'That section already exists'));
+      toast(t('הקבוצה כבר קיימת', 'That section already exists'));
       return;
     }
     saveSections([...sections, clean]);
@@ -100,7 +100,7 @@ export function SkillSections() {
     const clean = to.replace(/[:：]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60);
     Renaming(null);
     if (!clean || clean === from) return;
-    withUndo(t('שם הסקשן עודכן', 'Section renamed'), () =>
+    withUndo(t('שם הקבוצה עודכן', 'Section renamed'), () =>
       update((d) => {
         d.skills = d.skills.map((s) => (sectionOf(s) === from ? joinSkill(clean, textOf(s)) : s));
         d.skillSections = sections.map((x) => (x === from ? clean : x));
@@ -110,7 +110,7 @@ export function SkillSections() {
   const removeSection = (name: string) =>
     withUndo(
       t(
-        'הסקשן הוסר. הכישורים שבו נשארו, בלי סקשן.',
+        'הקבוצה הוסרה. הכישורים שבה נשארו, בלי קבוצה.',
         'Section removed. Its skills stay, without a section.',
       ),
       () =>
@@ -156,7 +156,7 @@ export function SkillSections() {
       </span>
       {sections.length > 0 && (
         <select
-          aria-label={t(`סקשן עבור ${textOf(skill)}`, `Section for ${textOf(skill)}`)}
+          aria-label={t(`קבוצה עבור ${textOf(skill)}`, `Section for ${textOf(skill)}`)}
           value={sectionOf(skill)}
           onChange={(e) => move(index, e.target.value)}
         >
@@ -165,7 +165,7 @@ export function SkillSections() {
               {displayCvText(s)}
             </option>
           ))}
-          <option value="">{t('בלי סקשן', 'No section')}</option>
+          <option value="">{t('בלי קבוצה', 'No section')}</option>
         </select>
       )}
       <button
@@ -191,14 +191,14 @@ export function SkillSections() {
           )}
         </b>
         <Help
-          label={t('איך עובדים עם סקשנים והדבקה?', 'How do sections and pasting work?')}
+          label={t('איך עובדים עם קבוצות והדבקה?', 'How do sections and pasting work?')}
           copy={{
             what: t(
-              'סקשן הוא כותרת קטנה בתוך חלק הכישורים, למשל "כלים ומערכות". ליד כל כישור בוחרים לאיזה סקשן הוא שייך. אפשר להדביק רשימה מופרדת בפסיקים: כפילויות לא נכנסות פעמיים, ועל כישורים דומים נשאל אתכם.',
+              'קבוצה היא כותרת קטנה בתוך חלק הכישורים, למשל "כלים ומערכות". ליד כל כישור בוחרים לאיזו קבוצה הוא שייך. אפשר להדביק רשימה מופרדת בפסיקים: כפילויות לא נכנסות פעמיים, ועל כישורים דומים נשאל אתכם.',
               'A section is a small heading inside Skills, such as "Systems and Tools". Next to each skill, choose its section. You can paste a comma-separated list: repeats are skipped and similar skills are checked with you.',
             ),
             effect: t(
-              'במסמך כל סקשן מופיע בשורה משלו, בסדר שקבעתם. אם מדביקים בלי שם סקשן, נשאל לאן להכניס.',
+              'במסמך כל קבוצה מופיעה בשורה משלה, בסדר שקבעתם. אם מדביקים בלי שם קבוצה, נשאל לאן להכניס.',
               'In the CV each section is one line, in your order. If you paste without a section name, we ask where the skills go.',
             ),
             example: t(
@@ -220,11 +220,11 @@ export function SkillSections() {
         <p className="muted">
           {sections.length
             ? t(
-                'בחרו לכל כישור באיזה סקשן הוא יופיע במסמך.',
+                'בחרו לכל כישור באיזו קבוצה הוא יופיע במסמך.',
                 'Choose which section each skill appears under in the CV.',
               )
             : t(
-                'אפשר לחלק את הכישורים לסקשנים, למשל "כלים ומערכות" ו"נתונים וניתוח". זה לא חובה.',
+                'אפשר לחלק את הכישורים לקבוצות, למשל "כלים ומערכות" ו"נתונים וניתוח". זה לא חובה.',
                 'You can split skills into sections, such as "Systems and Tools" and "Data and Analytics". Optional.',
               )}
         </p>
@@ -250,7 +250,7 @@ export function SkillSections() {
                         dir="auto"
                         value={renaming.to}
                         maxLength={60}
-                        aria-label={t('שם הסקשן', 'Section name')}
+                        aria-label={t('שם הקבוצה', 'Section name')}
                         onChange={(e) => Renaming({ from: g.name, to: e.target.value })}
                         onKeyDown={(e) => {
                           if (e.key === 'Escape') Renaming(null);
@@ -269,7 +269,7 @@ export function SkillSections() {
                     </form>
                   ) : (
                     <h3 dir="auto">
-                      {g.name ? displayCvText(g.name) : t('בלי סקשן', 'No section')}{' '}
+                      {g.name ? displayCvText(g.name) : t('בלי קבוצה', 'No section')}{' '}
                       <span className="muted">({g.items.length})</span>
                     </h3>
                   )}
@@ -287,7 +287,7 @@ export function SkillSections() {
                         type="button"
                         className="iconbtn"
                         disabled={i <= 0}
-                        aria-label={t('הסקשן למעלה', 'Section up')}
+                        aria-label={t('הקבוצה למעלה', 'Section up')}
                         onClick={() => order(i, -1)}
                       >
                         ↑
@@ -296,7 +296,7 @@ export function SkillSections() {
                         type="button"
                         className="iconbtn"
                         disabled={i === sections.length - 1}
-                        aria-label={t('הסקשן למטה', 'Section down')}
+                        aria-label={t('הקבוצה למטה', 'Section down')}
                         onClick={() => order(i, 1)}
                       >
                         ↓
@@ -304,7 +304,7 @@ export function SkillSections() {
                       <button
                         type="button"
                         className="iconbtn"
-                        aria-label={t(`הסרת הסקשן ${g.name}`, `Remove section ${g.name}`)}
+                        aria-label={t(`הסרת הקבוצה ${g.name}`, `Remove section ${g.name}`)}
                         onClick={() => removeSection(g.name)}
                       >
                         ✕
@@ -318,7 +318,7 @@ export function SkillSections() {
               ) : (
                 <p className="muted small-note">
                   {t(
-                    'עדיין ריק. בחרו את הסקשן הזה ליד כישור כדי להעביר אותו לכאן.',
+                    'עדיין ריקה. בחרו את הקבוצה הזו ליד כישור כדי להעביר אותו לכאן.',
                     'Empty for now. Pick this section next to a skill to move it here.',
                   )}
                 </p>
@@ -328,7 +328,7 @@ export function SkillSections() {
         })}
       {p.skills.length > 0 && (
         <details className="add-skill-section" open={!sections.length ? undefined : undefined}>
-          <summary>{t('+ הוספת סקשן', '+ Add a section')}</summary>
+          <summary>{t('+ הוספת קבוצה', '+ Add a section')}</summary>
           {suggestions.length > 0 && (
             <div className="tag-options">
               {suggestions.map((s) => (
@@ -350,7 +350,7 @@ export function SkillSections() {
               value={adding}
               maxLength={60}
               placeholder={t('או שם משלכם', 'Or your own name')}
-              aria-label={t('שם סקשן חדש', 'New section name')}
+              aria-label={t('שם קבוצה חדשה', 'New section name')}
               onChange={(e) => Adding(e.target.value)}
             />
             <button type="submit" className="btn small" disabled={!adding.trim()}>

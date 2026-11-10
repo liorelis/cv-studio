@@ -91,7 +91,7 @@ export function EmphasisTools() {
         <div className="emphasis-panel">
           <p>
             {t(
-              'בחרו קטע וסמנו בו את המילים הרצויות. אפשר גם לסמן ישירות במסמך. ההדגשה נשמרת ומופיעה גם ב-PDF וב-Word.',
+              'בחרו קטע וסמנו בו את המילים הרצויות. אפשר גם לסמן ישירות במסמך. ההדגשה נשמרת ומופיעה גם ב-⁠PDF וב-⁠Word.',
               'Choose a passage and select words, or select them directly in the CV. Emphasis is saved and included in PDF and Word.',
             )}
           </p>

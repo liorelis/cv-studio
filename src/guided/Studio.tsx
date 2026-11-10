@@ -438,12 +438,12 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             {arrow}
           </button>
           <ExistingCvImport />
-          <ul className="trust-chips" aria-label={t('מה חשוב לדעת', 'Good to know')}>
-            <li>{t('חינם', 'Free')}</li>
-            <li>{t('בלי הרשמה', 'No sign-up')}</li>
-            <li>{t('נשמר רק אצלכם', 'Saved only on your device')}</li>
-            <li>{t('אפשר לעצור ולחזור בכל שלב', 'Pause and come back any time')}</li>
-          </ul>
+          <p className="trust-line">
+            {t(
+              'חינם · בלי הרשמה · נשמר רק אצלכם · אפשר לעצור ולחזור בכל שלב',
+              'Free · No sign-up · Saved only on your device · Pause and come back any time',
+            )}
+          </p>
           <BackupLoader />
         </div>
         <section className="welcome-how" aria-labelledby="how-title">
@@ -476,9 +476,23 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               </span>
               <b>{t('נזכרים', 'Remember')}</b>
               <p>
+                {/* Each example question stays on one line instead of breaking inside the quote marks. */}
+                {(p.uiLang === 'he'
+                  ? ['„מה היה באחריותכם?”', '„מה שיפרתם?”', '„במה עזרתם לצוות?”']
+                  : [
+                      '“What were you responsible for?”',
+                      '“What did you improve?”',
+                      '“How did you help your team?”',
+                    ]
+                ).map((q, i, all) => (
+                  <span key={q}>
+                    <span className="nowrap">{q}</span>
+                    {i < all.length - 1 ? ', ' : p.uiLang === 'he' ? '. ' : ' '}
+                  </span>
+                ))}
                 {t(
-                  '„מה היה באחריותכם?”, „מה שיפרתם?”, „במה עזרתם לצוות?”. שאלות קצרות שמחזירות לכם דברים ששכחתם שעשיתם.',
-                  '“What were you responsible for?”, “What did you improve?”, “How did you help your team?” Short questions that bring back things you forgot you did.',
+                  'שאלות קצרות שמחזירות לכם דברים ששכחתם שעשיתם.',
+                  'Short questions that bring back things you forgot you did.',
                 )}
               </p>
             </li>
@@ -542,29 +556,12 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               <b>{t('מורידים', 'Download')}</b>
               <p>
                 {t(
-                  'קורות חיים נקיים וברורים ב־Word או ב־PDF. שום דבר לא נכנס למסמך בלי האישור שלכם.',
+                  'קורות חיים נקיים וברורים ב-⁠Word או ב-⁠PDF. שום דבר לא נכנס למסמך בלי האישור שלכם.',
                   'A clean, clear CV as Word or PDF. Nothing goes in without your approval.',
                 )}
               </p>
             </li>
           </ol>
-          <div className="welcome-audience">
-            <h3>{t('בנוי בדיוק בשביל', 'Built for')}</h3>
-            <ul>
-              {[
-                t('סטודנטים ומחפשי עבודה ראשונה', 'Students and first-time job seekers'),
-                t('משתחררים משירות צבאי או לאומי', 'People finishing military or national service'),
-                t('מי שעובר לתחום חדש', 'Career changers'),
-                t('מי שחוזר לעבוד אחרי הפסקה', 'People returning after a break'),
-                t(
-                  'מי שעשה הרבה ולא יודע איך לכתוב את זה',
-                  'Anyone who did a lot and is not sure how to write it',
-                ),
-              ].map((x) => (
-                <li key={x}>{x}</li>
-              ))}
-            </ul>
-          </div>
         </section>
         <section className="welcome-why" aria-labelledby="why-title">
           <h2 id="why-title">{t('למה בכלל בניתי את זה?', 'Why did I build this?')}</h2>
@@ -599,33 +596,16 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             <p className="why-sign" aria-label={t('חתימה: ליאור אליס', 'Signed: Lior Elis')}>
               {t('ליאור אליס', 'Lior Elis')}
             </p>
+            <button
+              className="btn primary why-start"
+              onClick={() => (hasDraft ? move(resume) : stage(2))}
+            >
+              {hasDraft
+                ? t('להמשיך איפה שעצרתי', 'Continue where I left off')
+                : t('יאללה, בונים קורות חיים', 'Let’s build my CV')}{' '}
+              {arrow}
+            </button>
           </div>
-        </section>
-        <section className="welcome-cta" aria-labelledby="cta-title">
-          <h2 id="cta-title">
-            {t(
-              'הניסיון שלכם כבר קיים. נשאר רק לכתוב אותו.',
-              'Your experience already exists. All that is left is to write it down.',
-            )}
-          </h2>
-          <p>
-            {t(
-              'בלי מילים מפוצצות ובלי להמציא ניסיון. רק מה שעשיתם, כתוב ברור, כך שתוכלו לעמוד מאחורי כל שורה גם בראיון.',
-              'No inflated buzzwords and no invented experience. Just what you did, written clearly, so you can stand behind every line in an interview.',
-            )}
-          </p>
-          <button className="btn cta-button" onClick={() => (hasDraft ? move(resume) : stage(2))}>
-            {hasDraft
-              ? t('להמשיך איפה שעצרתי', 'Continue where I left off')
-              : t('יאללה, בונים קורות חיים', 'Let’s build my CV')}{' '}
-            {arrow}
-          </button>
-          <small>
-            {t(
-              'חינם · בלי הרשמה · המידע נשמר רק במכשיר שלכם',
-              'Free · No sign-up · Your data stays only on your device',
-            )}
-          </small>
         </section>
       </section>
     );

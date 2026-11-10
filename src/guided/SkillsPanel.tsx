@@ -268,13 +268,13 @@ export function SkillsPanel() {
             <section
               className="paste-review"
               aria-live="polite"
-              aria-label={t('לאיזה סקשן להכניס', 'Which section')}
+              aria-label={t('לאיזו קבוצה להכניס', 'Which section')}
             >
               <h2>
                 {t(
                   loose.length === 1
-                    ? 'לאיזה סקשן להכניס את הכישור?'
-                    : `לאיזה סקשן להכניס את ${loose.length} הכישורים?`,
+                    ? 'לאיזו קבוצה להכניס את הכישור?'
+                    : `לאיזו קבוצה להכניס את ${loose.length} הכישורים?`,
                   loose.length === 1
                     ? 'Which section should this skill go in?'
                     : `Which section should these ${loose.length} skills go in?`,
@@ -295,7 +295,7 @@ export function SkillsPanel() {
                   </button>
                 ))}
                 <button type="button" className="btn small ghost" onClick={() => choose('')}>
-                  {t('בלי סקשן', 'No section')}
+                  {t('בלי קבוצה', 'No section')}
                 </button>
               </div>
               <form
@@ -310,7 +310,7 @@ export function SkillsPanel() {
                   value={askFor.custom}
                   maxLength={60}
                   placeholder={t('או שם משלכם', 'Or your own name')}
-                  aria-label={t('שם סקשן חדש', 'New section name')}
+                  aria-label={t('שם קבוצה חדשה', 'New section name')}
                   onChange={(e) => AskFor({ ...askFor, custom: e.target.value })}
                 />
                 <button
@@ -318,7 +318,7 @@ export function SkillsPanel() {
                   className="btn small primary"
                   disabled={!askFor.custom.trim()}
                 >
-                  {t('הוספה לסקשן הזה', 'Add to this section')}
+                  {t('הוספה לקבוצה הזו', 'Add to this section')}
                 </button>
                 <button type="button" className="btn small ghost" onClick={() => AskFor(null)}>
                   {t('ביטול', 'Cancel')}

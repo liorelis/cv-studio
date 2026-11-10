@@ -150,7 +150,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
     const html = `<!doctype html><html lang="${p.cvLang}" dir="${p.cvLang === 'he' ? 'rtl' : 'ltr'}"><head><meta charset="utf-8"><title>${base}</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Frank+Ruhl+Libre:wght@400;700&family=Heebo:wght@400;500;700&family=Rubik:wght@400;500;700&display=swap">
 <style>@page{size:A4;margin:${p.design.fit ? '10mm' : '14mm'} 11mm}body{margin:0;background:#fff}${CV_CSS}.hint{font:14px Arial,sans-serif;background:#FFF6D6;color:#5a4800;padding:10px 14px;margin:16px auto;max-width:760px;border-radius:6px}@media print{.hint{display:none}.cv-doc{padding:0!important}}@media screen{.cv-doc{max-width:794px;margin:0 auto}}</style></head>
-<body><p class="hint">${p.uiLang === 'he' ? 'לשמירה כ-PDF: Ctrl+P (במק Cmd+P) ← יעד: שמירה כ-PDF. ההערה הזו לא תודפס.' : "To save as PDF: Ctrl+P (Cmd+P on Mac) → Destination: Save as PDF. This note won't print."}</p>${document.querySelector('.print-root .cv-doc')?.outerHTML ?? ''}</body></html>`;
+<body><p class="hint">${p.uiLang === 'he' ? 'לשמירה כ-⁠PDF: Ctrl+P (במק Cmd+P) ← יעד: שמירה כ-⁠PDF. ההערה הזו לא תודפס.' : "To save as PDF: Ctrl+P (Cmd+P on Mac) → Destination: Save as PDF. This note won't print."}</p>${document.querySelector('.print-root .cv-doc')?.outerHTML ?? ''}</body></html>`;
     report(await saveFile(`${base} (print).html`, html, 'text/html'));
   };
   const docx = async () => {
@@ -248,10 +248,10 @@ export function Design({ guided = false }: { guided?: boolean }) {
             )}
             <div className="row">
               <button type="button" className="btn primary" onClick={pdf}>
-                {t('הורדה כ-PDF', 'Download PDF')}
+                {t('הורדה כ-⁠PDF', 'Download PDF')}
               </button>
               <button type="button" className="btn" disabled={busy} onClick={docx}>
-                {t('הורדה כ-Word', 'Download Word')}
+                {t('הורדה כ-⁠Word', 'Download Word')}
               </button>
               <button
                 type="button"
@@ -295,14 +295,14 @@ export function Design({ guided = false }: { guided?: boolean }) {
                 ) : pdfNote === 'ios' ? (
                   <p>
                     {t(
-                      'באייפון: בחלון ההדפסה לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← „שמירה בקבצים”. הקובץ נשמר כ-PDF. אם החלון לא נפתח, פתחו את האתר ב-Safari.',
+                      'באייפון: בחלון ההדפסה לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← „שמירה בקבצים”. הקובץ נשמר כ-⁠PDF. אם החלון לא נפתח, פתחו את האתר ב-Safari.',
                       'On iPhone: in the print window tap Share (square with an up arrow) → “Save to Files”. It saves as a PDF. If no window opens, open the site in Safari.',
                     )}
                   </p>
                 ) : (
                   <p>
                     {t(
-                      'באנדרואיד: בחלון ההדפסה בוחרים למעלה „שמירה כ-PDF” ולוחצים על סמל ה-PDF. אם החלון לא נפתח, פתחו את האתר ב-Chrome.',
+                      'באנדרואיד: בחלון ההדפסה בוחרים למעלה „שמירה כ-⁠PDF” ולוחצים על סמל ה-⁠PDF. אם החלון לא נפתח, פתחו את האתר ב-Chrome.',
                       'On Android: in the print window choose “Save as PDF” at the top and tap the PDF icon. If no window opens, open the site in Chrome.',
                     )}
                   </p>
@@ -318,7 +318,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
                       'PDF opens a print window. Set the destination to “Save as PDF” and press Save. If a date or web address appears in the margins, turn off “Headers and footers”. Prefer no print window? Download Word for a ready file in one click.',
                     )
                   : t(
-                      'בתצוגה הזו חלון ההדפסה חסום, לכן תקבלו קובץ מוכן להדפסה. פתחו אותו בדפדפן ושמרו כ-PDF.',
+                      'בתצוגה הזו חלון ההדפסה חסום, לכן תקבלו קובץ מוכן להדפסה. פתחו אותו בדפדפן ושמרו כ-⁠PDF.',
                       'Printing is blocked in this view, so you get a print-ready file. Open it in a browser and save as PDF.',
                     )}
               </p>
@@ -517,7 +517,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
               </div>
               <p className="muted">
                 {t(
-                  'שלושת הגופנים מותקנים כמעט בכל מחשב עם Office, ולכן קובץ ה-Word נראה אצל המגייסת כמו אצלכם. Aptos ו-Calibri עשויים להיראות קצת אחרת בתצוגה המקדימה אם הם לא מותקנים בדפדפן.',
+                  'שלושת הגופנים מותקנים כמעט בכל מחשב עם Office, ולכן קובץ ה-⁠Word נראה אצל המגייסת כמו אצלכם. Aptos ו-Calibri עשויים להיראות קצת אחרת בתצוגה המקדימה אם הם לא מותקנים בדפדפן.',
                   'All three fonts come with almost every Office install, so the Word file looks the same for the recruiter. Aptos and Calibri may look slightly different in the preview if your browser lacks them.',
                 )}
               </p>

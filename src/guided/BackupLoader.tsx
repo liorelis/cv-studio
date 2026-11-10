@@ -52,7 +52,7 @@ export function BackupLoader() {
     document: [
       t('זהו מסמך קורות חיים, לא גיבוי של האתר', 'This is a CV document, not a site backup'),
       t(
-        'קובצי PDF ו-Word פותחים דרך „כבר יש לי קורות חיים”. שם תמצאו הנחיה לצ׳אט שיכין קובץ מתאים לייבוא.',
+        'קובצי PDF ו-⁠Word פותחים דרך „כבר יש לי קורות חיים”. שם תמצאו הנחיה לצ׳אט שיכין קובץ מתאים לייבוא.',
         'Use “I already have a PDF or Word CV”. It includes a chat prompt to prepare a compatible import file.',
       ),
     ],
