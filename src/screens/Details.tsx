@@ -113,7 +113,7 @@ export function Details() {
       <Card title={t('קישורים מקצועיים', 'Professional links')} helpKey="links">
         <p className="note">
           {t(
-            'הקישורים יופיעו בשורת הפרטים ויהיו לחיצים ב-PDF. מומלץ לתחום שלכם:',
+            'הקישורים יופיעו בשורת הפרטים ויהיו לחיצים ב-⁠PDF. מומלץ לתחום שלכם:',
             'Links appear in your contact line and are clickable in the PDF. Suggested for your field:',
           )}{' '}
           <b>

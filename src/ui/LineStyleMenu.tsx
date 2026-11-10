@@ -87,7 +87,7 @@ export function LineStyleMenu({
           </div>
           <p className="muted">
             {t(
-              'הצבע נלקח מהתבנית. "שורה מודגשת" תופיע ב-Word כהדגשה מלאה (Bold), כי ל-Word אין משקל ביניים.',
+              'הצבע נלקח מהתבנית. "שורה מודגשת" תופיע ב-⁠Word כהדגשה מלאה (Bold), כי ל-⁠Word אין משקל ביניים.',
               'The colour comes from the template. "Semibold line" appears as full bold in Word, which has no in-between weight.',
             )}
           </p>
