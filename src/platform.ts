@@ -16,6 +16,20 @@ const claude = (): ClaudeRuntime | undefined =>
 export const inArtifact = (): boolean => typeof claude()?.use === 'function';
 export const canPrint = (): boolean => !inArtifact();
 
+const ua = () => (typeof navigator === 'undefined' ? '' : navigator.userAgent);
+/** Browsers inside WhatsApp, Instagram, Facebook, LinkedIn or TikTok ignore window.print(). */
+export const inAppBrowser = (): boolean =>
+  /FBAN|FBAV|FB_IAB|Instagram|LinkedInApp|WhatsApp|Line\/|musical_ly|Bytedance|TikTok|; wv\)/i.test(
+    ua(),
+  );
+export const phoneKind = (): 'ios' | 'android' | null =>
+  /iPhone|iPad|iPod/i.test(ua()) ||
+  (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1 && /Macintosh/.test(ua()))
+    ? 'ios'
+    : /Android/i.test(ua())
+      ? 'android'
+      : null;
+
 export type SaveResult = 'saved' | 'declined' | 'failed';
 
 export async function saveFile(

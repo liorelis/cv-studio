@@ -7358,13 +7358,56 @@ textarea.example-raw {
   gap: 8px;
   align-items: center;
 }
+/* Hidden copy used only to count pages. A zero-size clipped box, so it never widens the page:
+   on phones (RTL) an off-screen copy made the browser zoom the whole page out. */
 .pv-measure {
   position: absolute;
   top: 0;
-  left: -10000px;
-  width: 794px;
+  inset-inline-start: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
+}
+.pv-measure > .cv-doc {
+  width: 794px;
+  box-sizing: border-box;
+}
+.pdf-note {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--soft, #f3f1fa);
+  font-size: 0.95rem;
+}
+.pdf-note p {
+  margin: 0 0 8px;
+}
+.item-order h3 {
+  font-size: 1rem;
+  margin: 12px 0 6px;
+}
+.item-order ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.item-order li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.item-order-btns {
+  display: flex;
+  gap: 4px;
+}
+.item-order-btns .btn {
+  min-width: 36px;
+  padding: 4px 8px;
 }
 .heads-toggle {
   margin-top: 10px;

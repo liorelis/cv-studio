@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react';
-import { useT } from '../i18n';
+import { sectionLabel, useT } from '../i18n';
+import type { SectionId } from '../model/types';
+import { visibleExperience } from '../render/CvDocument';
 import type { FontId, Spacing, TemplateId } from '../model/types';
 import { backupJSON } from '../model/store';
-import { canPrint, printPage, safeFileName, saveFile } from '../platform';
+import { canPrint, inAppBrowser, phoneKind, printPage, safeFileName, saveFile } from '../platform';
 import {
   CV_CSS,
   CV_FONTS,
@@ -128,13 +130,19 @@ export function Design({ guided = false }: { guided?: boolean }) {
     !p.education.some((e) => e.show && (e.title.trim() || e.institution.trim())) &&
     !p.skills.length;
 
+  const [pdfNote, PdfNote] = useState<'inapp' | 'ios' | 'android' | null>(null);
   const report = (r: string) => {
     if (r === 'failed')
       toast(t('לא ניתן לשמור קבצים בתצוגה הזו', "Files can't be saved in this view"));
   };
   const pdf = async () => {
     trackUsage('export_pdf');
+    if (canPrint() && inAppBrowser()) {
+      PdfNote('inapp');
+      return;
+    }
     if (canPrint()) {
+      PdfNote(phoneKind());
       printPage(base);
       return;
     }
@@ -261,6 +269,46 @@ export function Design({ guided = false }: { guided?: boolean }) {
                 {t('גיבוי לקובץ', 'Backup file')}
               </button>
             </div>
+            {pdfNote && (
+              <div className="pdf-note" role="status">
+                {pdfNote === 'inapp' ? (
+                  <>
+                    <p>
+                      {t(
+                        'האתר נפתח בתוך אפליקציה (וואטסאפ, אינסטגרם, לינקדאין או פייסבוק), ושם אי אפשר לשמור PDF. פתחו את הקישור ב-Chrome או ב-Safari: בתפריט ⋮ או ••• בוחרים „פתיחה בדפדפן”. הטיוטה לא עוברת לבד, אז לפני כן הורידו גיבוי וטענו אותו שם, או הורידו Word עכשיו.',
+                        'This page is open inside an app (WhatsApp, Instagram, LinkedIn or Facebook), which cannot save a PDF. Open the link in Chrome or Safari: in the ⋮ or ••• menu choose “Open in browser”. Your draft does not move by itself, so download a backup and load it there, or download Word now.',
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      className="btn"
+                      onClick={() => {
+                        navigator.clipboard
+                          ?.writeText(location.origin + '/')
+                          .then(() => toast(t('הקישור הועתק', 'Link copied')))
+                          .catch(() => {});
+                      }}
+                    >
+                      {t('העתקת קישור לאתר', 'Copy site link')}
+                    </button>
+                  </>
+                ) : pdfNote === 'ios' ? (
+                  <p>
+                    {t(
+                      'באייפון: בחלון ההדפסה לוחצים על כפתור השיתוף (ריבוע עם חץ למעלה) ← „שמירה בקבצים”. הקובץ נשמר כ-PDF. אם החלון לא נפתח, פתחו את האתר ב-Safari.',
+                      'On iPhone: in the print window tap Share (square with an up arrow) → “Save to Files”. It saves as a PDF. If no window opens, open the site in Safari.',
+                    )}
+                  </p>
+                ) : (
+                  <p>
+                    {t(
+                      'באנדרואיד: בחלון ההדפסה בוחרים למעלה „שמירה כ-PDF” ולוחצים על סמל ה-PDF. אם החלון לא נפתח, פתחו את האתר ב-Chrome.',
+                      'On Android: in the print window choose “Save as PDF” at the top and tap the PDF icon. If no window opens, open the site in Chrome.',
+                    )}
+                  </p>
+                )}
+              </div>
+            )}
             <details className="print-help">
               <summary>{t('איך שומרים PDF?', 'How do I save a PDF?')}</summary>
               <p className="muted">
@@ -529,6 +577,82 @@ export function Design({ guided = false }: { guided?: boolean }) {
               </div>
             </Card>
           )}
+          {(() => {
+            // Sections whose items the user can put in their own order (e.g. the main project first).
+            const kinds = p.experience.filter((x) => x.show).map((x) => x.kind);
+            const lists = (
+              ['projects', 'experience', 'military', 'volunteer', 'custom'] as SectionId[]
+            )
+              .map((s) => ({ s, items: visibleExperience(p, s) }))
+              .filter((x) => x.items.length > 1);
+            if (!lists.length) return null;
+            const place = (items: (typeof lists)[number]['items'], from: number, to: number) =>
+              update((d) => {
+                const ids = items.map((x) => x.id);
+                const [id] = ids.splice(from, 1);
+                ids.splice(to, 0, id);
+                ids.forEach((id, i) => {
+                  const x = d.experience.find((y) => y.id === id);
+                  if (x) x.rank = i;
+                });
+              });
+            const byDate = (items: (typeof lists)[number]['items']) =>
+              update((d) => {
+                for (const it of items) {
+                  const x = d.experience.find((y) => y.id === it.id);
+                  if (x) delete x.rank;
+                }
+              });
+            return (
+              <Card title={t('סדר הפריטים בכל חלק', 'Order of items in each section')}>
+                <p className="muted">
+                  {t(
+                    'כברירת מחדל הכי חדש מופיע ראשון. אפשר להזיז, למשל כדי שהפרויקט המרכזי יופיע ראשון.',
+                    'By default the newest comes first. You can move items, for example to put your main project first.',
+                  )}
+                </p>
+                {lists.map(({ s, items }) => (
+                  <div className="item-order" key={s}>
+                    <h3>
+                      {sectionLabel(s, p.cvLang, p.customSectionTitle, p.sectionTitles, kinds)}
+                    </h3>
+                    <ol>
+                      {items.map((e, i) => (
+                        <li key={e.id}>
+                          <bdi>{[e.title.trim(), e.org.trim()].filter(Boolean).join(', ')}</bdi>
+                          <span className="item-order-btns">
+                            <button
+                              type="button"
+                              className="btn ghost"
+                              disabled={i === 0}
+                              aria-label={t('להזיז למעלה', 'Move up')}
+                              onClick={() => place(items, i, i - 1)}
+                            >
+                              ▲
+                            </button>
+                            <button
+                              type="button"
+                              className="btn ghost"
+                              disabled={i === items.length - 1}
+                              aria-label={t('להזיז למטה', 'Move down')}
+                              onClick={() => place(items, i, i + 1)}
+                            >
+                              ▼
+                            </button>
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                    {items.some((x) => typeof x.rank === 'number') && (
+                      <button type="button" className="btn ghost" onClick={() => byDate(items)}>
+                        {t('חזרה לסדר לפי תאריכים', 'Back to date order')}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </Card>
+            );
+          })()}
           {!guided && (
             <Card title={t('סדר החלקים ומה להציג', 'Section order and visibility')} helpKey="order">
               <SectionOrder />

@@ -2370,7 +2370,16 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           <a href="/privacy">{t('פרטיות', 'Privacy')}</a>
           <a href="/accessibility">{t('הצהרת נגישות', 'Accessibility')}</a>
         </nav>
-        <p className="made-by">{t('נבנה על ידי ליאור אליס', 'Made by Lior Elis')}</p>
+        <p className="made-by">
+          {t('נבנה על ידי ', 'Made by ')}
+          <a href="https://www.linkedin.com/in/lior-elis" target="_blank" rel="noopener noreferrer">
+            {t('ליאור אליס', 'Lior Elis')}
+          </a>
+          {' · '}
+          <a href="https://www.linkedin.com/in/lior-elis" target="_blank" rel="noopener noreferrer">
+            LinkedIn
+          </a>
+        </p>
         <p>
           {t(
             'קורות החיים נשארים במכשיר. נספרות פעולות כלליות בלי תוכן המסמך.',

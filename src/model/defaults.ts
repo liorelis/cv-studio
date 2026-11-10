@@ -318,6 +318,9 @@ export function normalizeProfile(raw: unknown): Profile {
         }),
         show: bool(o.show, true),
         ...(o.compact === true ? { compact: true } : {}),
+        ...(typeof o.rank === 'number' && Number.isFinite(o.rank)
+          ? { rank: Math.max(0, Math.round(o.rank)) }
+          : {}),
       };
     }),
     education: arr(r.education).map((x) => {

@@ -9,7 +9,7 @@ import { plainContent, plainPunctuation, displayCvText, compactLines } from '../
 import { isFresh } from './fresh';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { byCompletion, byRecency, dateRange, workRange, yearClashIds } from '../model/dates';
+import { byCompletion, byPlace, byRecency, dateRange, workRange, yearClashIds } from '../model/dates';
 import type { EducationItem, ExperienceItem, Profile, SectionId } from '../model/types';
 import { LEVEL_LABEL, sectionLabel } from '../i18n';
 import { SIDE_SECTIONS, SPACING_SCALE, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
@@ -74,7 +74,7 @@ export function visibleExperience(
     .filter(
       (e) => e.show && kinds.includes(e.kind) && (includeEmpty || e.title.trim() || e.org.trim()),
     )
-    .sort(byRecency);
+    .sort(byPlace);
 }
 export function visibleEducation(p: Profile): EducationItem[] {
   return p.education
