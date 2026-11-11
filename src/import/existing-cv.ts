@@ -180,13 +180,26 @@ export function parseExistingCv(text: string, uiLang: Lang = 'he'): CvImport {
   });
   p.skills = strings(r.skills, 'skills', 60, 80);
   p.extra = strings(r.extra, 'extra', 30, 400);
-  p.links = strings(r.links, 'links', 20, 500).map((url) => {
-    try {
-      if (!['http:', 'https:'].includes(new URL(url).protocol)) throw new Error();
-    } catch {
-      throw new ImportError('link', 'links');
+  // Chats often write links without https:// ("linkedin.com/in/name"). Accept those, as the contact
+  // field does. A link with another scheme (javascript:, data:) is refused; text that is not a web
+  // address at all is left out instead of failing the whole import.
+  p.links = strings(r.links, 'links', 20, 500).flatMap((raw) => {
+    const url = raw.trim();
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+      try {
+        if (!['http:', 'https:'].includes(new URL(url).protocol)) throw new Error();
+      } catch {
+        throw new ImportError('link', 'links');
+      }
+      return [{ id: uid(), type: 'website' as const, url, show: true }];
     }
-    return { id: uid(), type: 'website', url, show: true };
+    try {
+      const host = new URL('https://' + url).hostname;
+      if (/\s/.test(url) || !host.includes('.') || url.includes('@')) return [];
+    } catch {
+      return [];
+    }
+    return [{ id: uid(), type: 'website' as const, url, show: true }];
   });
   const pendingLanguages: PendingLanguage[] = [];
   const languages = new Map<
