@@ -143,6 +143,8 @@ export interface Design {
   color?: string;
   /** Adds "References available upon request" at the end of the CV. */
   references?: boolean;
+  /** Small icons before phone, email, city and links in the header (preview and PDF). */
+  icons?: boolean;
   order: SectionId[];
   hidden: SectionId[];
 }

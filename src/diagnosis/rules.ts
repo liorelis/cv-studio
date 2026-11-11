@@ -519,6 +519,41 @@ export function diagnose(p: Profile, pages = 1): Finding[] {
           },
           action: { he: 'מחקו את ה-I ופתחו בפועל.', en: 'Drop the I and start with the verb.' },
         });
+      // "A team of seven" / "צוות של 7": seven what? Say who they were.
+      {
+        const nums =
+          'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|\\d+|שניים|שלושה|ארבעה|חמישה|שישה|שבעה|שמונה|תשעה|עשרה';
+        // Flag only when the number is followed by nothing, punctuation, or a word that starts a new phrase.
+        const en = new RegExp(
+          `\\b(team|group|staff|crew|department) of (${nums})(?=\\s*([,.;:)]|$|\\s(and|in|across|at|to|for|with|while|on|over|during|from|that|who|by)\\b|\\s[a-z]+ing\\b))`,
+          'i',
+        );
+        const he = new RegExp(
+          `(צוות|קבוצה|מחלקה) של (${nums})(?=\\s*([,.;:)]|$|\\s(ב|ו)[א-ת]|\\s(על|עם|אשר|תוך|כדי)(?![א-ת])))`,
+        );
+        const m = t.match(en) || t.match(he);
+        if (m)
+          add({
+            id: `unit-${e.id}-${i}`,
+            cat: 'clarity',
+            sev: 'low',
+            step: 5,
+            focus: `b-${e.id}-${i}`,
+            where: lineWhere(t),
+            title: {
+              he: `בשורה ${i + 1}: "${m[0]}" של מי?`,
+              en: `Line ${i + 1}: "${m[0]}" what?`,
+            },
+            why: {
+              he: 'מספר בלי מי הם משאיר את הקורא לנחש: עובדים, נציגים, אנליסטים?',
+              en: 'A number without who they are leaves the reader guessing: employees, agents, analysts?',
+            },
+            action: {
+              he: 'הוסיפו אחרי המספר מי הם, למשל "צוות של 7 נציגי שירות".',
+              en: 'Add who they were, for example "a team of 7 payment specialists".',
+            },
+          });
+      }
       if (L === 'en') {
         const h = HEBLISH.find((x) => x.re.test(t));
         if (h)

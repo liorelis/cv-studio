@@ -7889,3 +7889,20 @@ textarea.example-raw {
     font-size: 17px;
   }
 }
+
+.service-note {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.9rem;
+  color: var(--muted, #5b6170);
+}
+.extra-link {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-top: 8px;
+}
+.extra-link > :first-child {
+  flex: 1;
+  min-width: 0;
+}
