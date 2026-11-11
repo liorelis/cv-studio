@@ -13,6 +13,14 @@ export function plainContent<T>(value: T): T {
 }
 
 /** Use words in prose without changing brand names or URL query strings. */
+/** "personal project" -> "Personal project" at the start of a CV field. Words that are written
+ * with a small first letter on purpose (iPhone, eBay, macOS) stay as they are. */
+export function capFirst(text: string): string {
+  const s = text.replace(/^\s+/, '');
+  if (!/^[a-z][a-z]/.test(s) || /^(i[A-Z]|e[A-Z]|mac[A-Z])/.test(s)) return text;
+  return text.slice(0, text.length - s.length) + s[0].toUpperCase() + s.slice(1);
+}
+
 export function displayCvText(text: string): string {
   return plainPunctuation(text).replace(/(^|\s)&(?=\s|$)/g, '$1and');
 }

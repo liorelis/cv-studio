@@ -411,6 +411,22 @@ export function Design({ guided = false }: { guided?: boolean }) {
             <label className="refs-toggle">
               <input
                 type="checkbox"
+                checked={!!p.design.icons}
+                onChange={(e) =>
+                  update((d) => {
+                    if (e.target.checked) d.design.icons = true;
+                    else delete d.design.icons;
+                  })
+                }
+              />
+              {t(
+                'אייקונים ליד הטלפון, המייל והקישורים (בתצוגה וב-PDF. ב-Word בלי אייקונים)',
+                'Icons next to phone, email and links (preview and PDF; Word stays without icons)',
+              )}
+            </label>
+            <label className="refs-toggle">
+              <input
+                type="checkbox"
                 checked={!!p.design.references}
                 onChange={(e) =>
                   update((d) => {

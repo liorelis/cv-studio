@@ -928,6 +928,56 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               'https://linkedin.com/in/example',
               'url',
             )}
+            {/* More links: GitHub, portfolio, a personal site. Each prints next to the others in the header. */}
+            {p.links.slice(1).map((l, i) => (
+              <div className="extra-link" key={l.id}>
+                {textField(
+                  t(`קישור נוסף ${i + 1}`, `Extra link ${i + 1}`),
+                  l.url,
+                  (v) =>
+                    update((d) => {
+                      const x = d.links.find((y) => y.id === l.id);
+                      if (x) x.url = v;
+                    }),
+                  'https://github.com/example',
+                  'url',
+                )}
+                <button
+                  type="button"
+                  className="btn ghost small"
+                  aria-label={t('הסרת הקישור', 'Remove link')}
+                  onClick={() =>
+                    update((d) => {
+                      d.links = d.links.filter((y) => y.id !== l.id);
+                    })
+                  }
+                >
+                  ✕
+                </button>
+              </div>
+            ))}
+            {p.links.length < 4 && !!p.links[0]?.url.trim() && (
+              <button
+                type="button"
+                className="btn ghost small"
+                onClick={() =>
+                  update((d) => {
+                    d.links.push({
+                      id: `link-${Date.now().toString(36)}`,
+                      type: 'website',
+                      url: '',
+                      show: true,
+                    });
+                  })
+                }
+              >
+                +{' '}
+                {t(
+                  'קישור נוסף (GitHub, תיק עבודות, אתר)',
+                  'Another link (GitHub, portfolio, website)',
+                )}
+              </button>
+            )}
           </div>
         </div>,
         () => stage(1),
@@ -1151,6 +1201,14 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               {t('עד היום', 'Current')}
             </label>
           </div>
+          {(item.kind === 'military' || item.kind === 'national') && (
+            <p className="service-note">
+              {t(
+                'לא חובה לכתוב שירות צבאי או לאומי בקורות החיים. לפי חוק שוויון ההזדמנויות בעבודה, מעסיק לא רשאי לדרוש מכם את הפרופיל הצבאי, ושירות צבאי בדרך כלל לא יכול להיות תנאי לקבלה לעבודה. אם השירות קשור למשרה, כדאי להשאיר אותו.',
+                'Military or national service is optional on a CV. Under Israeli equal opportunity law an employer may not demand your military profile, and service generally cannot be a condition for being hired. If your service is relevant to the job, keep it.',
+              )}
+            </p>
+          )}
           {(() => {
             const a = ym(item.start),
               e = ym(item.end);
@@ -1342,6 +1400,12 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
               {t(
                 'השירות יופיע ראשון בקורות החיים, אז אפשר להתחיל ממנו כאן. עבודות מלפני או אחרי השירות מוסיפים באותה רשימה.',
                 'Your service appears first in your CV, so you can start with it here. Add jobs from before or after your service to the same list.',
+              )}
+            </span>
+            <span className="service-note">
+              {t(
+                'לא חובה לכתוב שירות צבאי או לאומי בקורות החיים. לפי חוק שוויון ההזדמנויות בעבודה, מעסיק לא רשאי לדרוש מכם את הפרופיל הצבאי, ושירות צבאי בדרך כלל לא יכול להיות תנאי לקבלה לעבודה. אם השירות קשור למשרה, כדאי להשאיר אותו.',
+                'Military or national service is optional on a CV. Under Israeli equal opportunity law an employer may not demand your military profile, and service generally cannot be a condition for being hired. If your service is relevant to the job, keep it.',
               )}
             </span>
             <div className="row">
@@ -1652,6 +1716,14 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             'Entirely optional. You can continue without adding anything.',
           )}
         </p>
+        {!inWorkStage('military') && (
+          <p className="service-note">
+            {t(
+              'לא חובה לכתוב שירות צבאי או לאומי בקורות החיים. לפי חוק שוויון ההזדמנויות בעבודה, מעסיק לא רשאי לדרוש מכם את הפרופיל הצבאי, ושירות צבאי בדרך כלל לא יכול להיות תנאי לקבלה לעבודה. אם השירות קשור למשרה, כדאי להשאיר אותו.',
+              'Military or national service is optional on a CV. Under Israeli equal opportunity law an employer may not demand your military profile, and service generally cannot be a condition for being hired. If your service is relevant to the job, keep it.',
+            )}
+          </p>
+        )}
         <div className="tag-options">
           {(
             [

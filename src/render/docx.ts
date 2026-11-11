@@ -1,8 +1,8 @@
 import { emphasisParts } from '../model/emphasis';
-import { groupSkills } from '../model/skill-groups';
+import { displaySkillGroups } from '../model/skill-groups';
 import { companyRoles } from '../model/company-roles';
 import { formatPhone } from '../model/phone';
-import { plainPunctuation, displayCvText, compactLines } from '../model/text';
+import { plainPunctuation, displayCvText, compactLines, capFirst } from '../model/text';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 // Word export, built by hand (WordprocessingML) so it stays small and fully
 // RTL-aware. Arial for sans fonts and Times New Roman for the serif font, since
@@ -12,7 +12,7 @@ import JSZip from 'jszip';
 import { dateRange, workRange, yearClashIds } from '../model/dates';
 import type { LineStyle, Profile } from '../model/types';
 import { LEVEL_LABEL, sectionLabel } from '../i18n';
-import { SIDE_SECTIONS, TEMPLATE_LOOK, accentOf, headingsBeside, sideColumnPt } from './cvStyles';
+import { TEMPLATE_LOOK, sideSectionsFor, accentOf, headingsBeside, sideColumnPt } from './cvStyles';
 import {
   fixBidi,
   sectionsToRender,
@@ -76,7 +76,7 @@ export function docxParts(p: Profile): Record<string, string> {
     return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${o.b ? '<w:b/><w:bCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${rtl && HEB.test(text) ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
   };
   const rich = (text: string, key: string) =>
-    emphasisParts(displayCvText(text), p.emphasis?.[key])
+    emphasisParts(capFirst(displayCvText(text)), p.emphasis?.[key])
       .map((part) => run(part.text, { b: part.bold }))
       .join('');
   const para = (
@@ -158,6 +158,8 @@ export function docxParts(p: Profile): Record<string, string> {
     noteKey?: string,
     styles?: (LineStyle | undefined)[],
   ) => {
+    title = capFirst(title);
+    org = capFirst(org);
     if (work) {
       // Same order as the preview: role first, dates after it on the same line.
       // Modern Minimal: organisation bold, role lighter, dates grey.
@@ -383,7 +385,7 @@ export function docxParts(p: Profile): Record<string, string> {
       );
     // Each skill keeps its words together (no line break inside "Team Leadership"); lines break only between skills.
     else if (s === 'skills')
-      groupSkills(p.skills, p.skillSections).forEach((group) =>
+      displaySkillGroups(p.skills, p.skillSections, p.cvLang).forEach((group) =>
         P.push(
           para(
             (group.label ? run(group.label + ': ', { b: true }) : '') +
@@ -418,7 +420,7 @@ export function docxParts(p: Profile): Record<string, string> {
         const grouped = !!group.name && group.items.length > 1;
         if (grouped)
           P.push(
-            para(run(group.name, { b: true }), { keepNext: true, before: sp(100), after: sp(40) }),
+            para(run(capFirst(group.name), { b: true }), { keepNext: true, before: sp(100), after: sp(40) }),
           );
         group.items.forEach((e) => {
           const lines = e.bullets.filter((b) => b.text.trim());
@@ -442,13 +444,16 @@ export function docxParts(p: Profile): Record<string, string> {
             );
             return;
           }
+          const place = grouped
+            ? e.location.trim()
+            : e.title.trim()
+              ? [e.org.trim(), e.location.trim()].filter(Boolean).join(', ')
+              : '';
+          // A project's own name comes first, as in the preview: the head reads org-then-title, so swap.
+          const project = e.kind === 'project' && !!place && !!e.title.trim();
           item(
-            e.title.trim() || (grouped ? '' : e.org.trim()),
-            grouped
-              ? e.location.trim()
-              : e.title.trim()
-                ? [e.org.trim(), e.location.trim()].filter(Boolean).join(', ')
-                : '',
+            project ? place : e.title.trim() || (grouped ? '' : e.org.trim()),
+            project ? e.title.trim() : place,
             workRange(e.start, e.end, e.current, L, clash.has(e.id)),
             e.bullets.filter((b) => b.text.trim()).map((b) => b.text.trim()),
             e.companyDescription?.trim(),
@@ -465,7 +470,7 @@ export function docxParts(p: Profile): Record<string, string> {
     }
     if (two) {
       const parts = P.splice(start);
-      (SIDE_SECTIONS.includes(s) ? sideParts : mainParts).push(...parts);
+      (sideSectionsFor(p).includes(s) ? sideParts : mainParts).push(...parts);
     }
     firstSec = false;
   }

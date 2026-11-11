@@ -2,17 +2,30 @@
 // Word output lives in docx.ts; keep presentation changes consistent in both renderers.
 
 import { emphasisParts } from '../model/emphasis';
-import { groupSkills } from '../model/skill-groups';
+import { displaySkillGroups } from '../model/skill-groups';
 import { companyRoles } from '../model/company-roles';
 import { formatPhone } from '../model/phone';
-import { plainContent, plainPunctuation, displayCvText, compactLines } from '../model/text';
+import {
+  plainContent,
+  plainPunctuation,
+  displayCvText,
+  compactLines,
+  capFirst,
+} from '../model/text';
 import { isFresh } from './fresh';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 import { Fragment, type CSSProperties, type ReactNode } from 'react';
-import { byCompletion, byPlace, byRecency, dateRange, workRange, yearClashIds } from '../model/dates';
+import {
+  byCompletion,
+  byPlace,
+  byRecency,
+  dateRange,
+  workRange,
+  yearClashIds,
+} from '../model/dates';
 import type { EducationItem, ExperienceItem, Profile, SectionId } from '../model/types';
 import { LEVEL_LABEL, sectionLabel } from '../i18n';
-import { SIDE_SECTIONS, SPACING_SCALE, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
+import { SPACING_SCALE, sideSectionsFor, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
 
 /** For Word export: keep Latin abbreviations and parentheses in place inside Hebrew lines. */
 export const fixBidi = (t: string): string =>
@@ -111,7 +124,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
   const he = L === 'he';
   const tx = (s: string): ReactNode => (he ? bidiNodes(displayCvText(s)) : displayCvText(s));
   const rich = (source: string, key: string) => {
-    const text = displayCvText(source);
+    const text = capFirst(displayCvText(source));
     return (
       <span data-cv-field={preview ? key : undefined}>
         {emphasisParts(text, p.emphasis?.[key]).map((part, i) =>
@@ -234,16 +247,31 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         )}
         <div className="cv-item-head cv-work-head">
           <div className="cv-dates">
-            <bdi dir={L === 'he' ? 'rtl' : 'ltr'}>{workRange(e.start, e.end, e.current, L, clash.has(e.id))}</bdi>
+            <bdi dir={L === 'he' ? 'rtl' : 'ltr'}>
+              {workRange(e.start, e.end, e.current, L, clash.has(e.id))}
+            </bdi>
           </div>
           <div className="cv-item-title">
             <b>
               {org || e.title.trim() ? (
-                <>
-                  {org && <span className="cv-org">{tx(org)}</span>}
-                  {org && e.title.trim() && <span className="cv-dash"> - </span>}
-                  {e.title.trim() && <span className="cv-role">{tx(e.title.trim())}</span>}
-                </>
+                // A project's own name comes first ("CV Studio - Personal project"); for a job the workplace does.
+                e.kind === 'project' ? (
+                  <>
+                    {e.title.trim() && (
+                      <span className="cv-role">{tx(capFirst(e.title.trim()))}</span>
+                    )}
+                    {org && e.title.trim() && <span className="cv-dash"> - </span>}
+                    {org && <span className="cv-org">{tx(capFirst(org))}</span>}
+                  </>
+                ) : (
+                  <>
+                    {org && <span className="cv-org">{tx(capFirst(org))}</span>}
+                    {org && e.title.trim() && <span className="cv-dash"> - </span>}
+                    {e.title.trim() && (
+                      <span className="cv-role">{tx(capFirst(e.title.trim()))}</span>
+                    )}
+                  </>
+                )
               ) : preview ? (
                 <span
                   className="cv-skeleton-title"
@@ -316,7 +344,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
           {g?.edu === e.id && g.question.startsWith('edu-') && tag}
           <div className="cv-item-head">
             <div className="cv-item-title">
-              <b>{tx(e.title.trim() || e.institution.trim())}</b>
+              <b>{tx(capFirst(e.title.trim() || e.institution.trim()))}</b>
               {e.title.trim() && e.institution.trim() ? (
                 <span> | {tx(e.institution.trim())}</span>
               ) : null}
@@ -333,7 +361,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
     else if (s === 'skills')
       body = (
         <div className="cv-skills-groups">
-          {groupSkills(p.skills, p.skillSections).map((group, index) => {
+          {displaySkillGroups(p.skills, p.skillSections, p.cvLang).map((group, index) => {
             /* An all-English list in a Hebrew CV reads left to right, as Word shows it: "Excel, SQL" and not ",SQL ,Excel". */ const latin =
               he && !/[\u0590-\u05FF]/.test(group.label + group.skills.join(''));
             return (
@@ -399,7 +427,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         ? companyRoles(visibleExperience(p, s, preview)).map((group) =>
             group.name && group.items.length > 1 ? (
               <div className="cv-company-group" key={group.key}>
-                <h3 className="cv-company-name">{tx(group.name)}</h3>
+                <h3 className="cv-company-name">{tx(capFirst(group.name))}</h3>
                 {group.items.map((e) => expItem(e, true))}
               </div>
             ) : (
@@ -463,12 +491,19 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         <p className="cv-contact">
           {contact.map((c, i) => (
             <Fragment key={c.k}>
-              {i > 0 && (
+              {i > 0 && !d.icons && (
                 <span className="cv-sep" aria-hidden="true">
                   ·
                 </span>
               )}
-              {c.node}
+              {d.icons ? (
+                <span className="cv-contact-item">
+                  {contactIcon(c.k === 'phone' || c.k === 'email' || c.k === 'area' ? c.k : 'link')}
+                  {c.node}
+                </span>
+              ) : (
+                c.node
+              )}
             </Fragment>
           ))}
         </p>
@@ -477,6 +512,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
   );
   const secs = sectionsToRender(p, preview);
   const two = d.template === 'twocol';
+  const side = sideSectionsFor(p);
   const refs = d.references && (
     <p className="cv-refs">
       {he ? 'ממליצים יינתנו לפי דרישה' : 'References available upon request'}
@@ -493,10 +529,10 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         <>
           <div className="cv-side">
             {header}
-            {secs.filter((s) => SIDE_SECTIONS.includes(s)).map(section)}
+            {secs.filter((s) => side.includes(s)).map(section)}
           </div>
           <div className="cv-main">
-            {secs.filter((s) => !SIDE_SECTIONS.includes(s)).map(section)}
+            {secs.filter((s) => !side.includes(s)).map(section)}
             {refs}
           </div>
         </>
@@ -508,5 +544,28 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         </>
       )}
     </article>
+  );
+}
+
+/** Line icons for the header, drawn in the accent colour. Decorative only: screen readers skip them. */
+function contactIcon(kind: 'phone' | 'email' | 'area' | 'link') {
+  const path = {
+    phone:
+      'M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z',
+    email: 'M3 5h18v14H3zM3 6l9 7 9-7',
+    area: 'M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+    link: 'M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1',
+  }[kind];
+  return (
+    <svg className="cv-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={path}
+        fill={kind === 'phone' ? 'currentColor' : 'none'}
+        stroke="currentColor"
+        strokeWidth={kind === 'phone' ? 0 : 1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
   );
 }

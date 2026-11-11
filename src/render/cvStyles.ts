@@ -50,6 +50,13 @@ export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' 
   d.template !== 'twocol' && (d.headings ? d.headings === 'side' : d.template === 'sidebar');
 /** Two Column: these sections sit in the side column with the name and contact details; the rest fill the main column. */
 export const SIDE_SECTIONS = ['skills', 'languages', 'extra'];
+/** Two Column: when the main column is long (many work lines), education moves to the side column
+ * too, so the side column does not end halfway down the page with empty space under it. */
+export function sideSectionsFor(p: { experience: { show: boolean; bullets: { text: string }[] }[]; education: { show: boolean }[] }): string[] {
+  const lines = p.experience.filter((e) => e.show).reduce((n, e) => n + 1 + e.bullets.filter((b) => b.text.trim()).length, 0);
+  const edu = p.education.filter((e) => e.show).length;
+  return lines > 12 && edu > 0 && edu <= 3 ? [...SIDE_SECTIONS, 'education'] : SIDE_SECTIONS;
+}
 /** Side Headings: the heading column is as wide as the longest word in the headings (11pt bold), so the text starts right after it. */
 export function sideColumnPt(labels: string[], fit = 1): number {
   const w = (ch: string) =>
@@ -188,7 +195,7 @@ const CV_CSS_RAW = `
 .cv-doc.sidebar .cv-sep::after{content:'|'}.cv-doc.sidebar .cv-sep{font-size:0}.cv-doc.sidebar .cv-sep::after{font-size:10pt}
 .cv-doc.sidebar .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:0;line-height:1.15}
 .cv-doc.sidebar .cv-dates{font-weight:700;color:#1f1f1f}
-.cv-doc.sidebar .cv-company-group>.cv-item{border:0;padding:0}
+/* Roles under one employer are indented with a line, so it is clear they belong to it. */.cv-doc.sidebar .cv-company-group>.cv-item{border:0;border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 35%,#fff);padding-inline-start:9pt}
 .cv-doc.sidebar .cv-item{margin-bottom:calc(5pt*var(--s))}.cv-doc.sidebar .cv-company-name{margin:0 0 3pt}.cv-doc.sidebar li{margin-bottom:1pt}
 .cv-doc.sidebar:not(.heads-side) .cv-sec{margin-top:0;border-top:.75pt solid var(--cv-accent);padding:calc(6pt*var(--s)) 0}
 .cv-doc.sidebar:not(.heads-side) .cv-head+.cv-sec{border-top:0}
@@ -212,12 +219,12 @@ const CV_CSS_RAW = `
 .cv-doc.twocol .cv-target{font-size:11.5pt;font-weight:700;margin-top:4pt;color:#1f1f1f}
 .cv-doc.twocol .cv-contact{display:flex;flex-direction:column;gap:3pt;font-size:10pt;margin-top:8pt;color:#1f1f1f}
 .cv-doc.twocol .cv-contact .cv-sep,.cv-doc.twocol .cv-side .cv-inline .cv-sep{display:none}
-.cv-doc.twocol .cv-side .cv-inline{display:flex;flex-direction:column;gap:2pt}/* Phone, email and links line up on the reading side, also when they are LTR text in a Hebrew CV. */.cv-doc.twocol .cv-contact,.cv-doc.twocol .cv-side .cv-inline{align-items:flex-start}
+.cv-doc.twocol .cv-side .cv-inline{display:flex;flex-direction:column;gap:2pt}/* Phone, email and links line up on the reading side, also when they are LTR text in a Hebrew CV. */.cv-doc.twocol .cv-contact,.cv-doc.twocol .cv-side .cv-inline{align-items:flex-start}/* In the narrow side column a title and its dates stack instead of squeezing the title. */.cv-doc.twocol .cv-side .cv-item-head{display:flex;flex-direction:column;align-items:flex-start;gap:1pt}.cv-doc.twocol .cv-side .cv-item-head .cv-dates{order:2}.cv-doc.twocol .cv-side .cv-item-title{min-width:0;overflow-wrap:normal;word-break:normal}
 .cv-doc.twocol .cv-sec{margin-top:calc(10pt*var(--s))}
 .cv-doc.twocol .cv-main>.cv-sec:first-child{margin-top:0}
 .cv-doc.twocol .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:.06em;border:0;border-bottom:1pt solid var(--cv-accent);padding-bottom:2pt;margin:0 0 calc(6pt*var(--s))}
 /* Fit to one page: top and bottom margins narrow from 14mm to 10mm */
-.cv-doc .cv-refs{margin:10pt 0 0;font-size:10pt;color:#555;grid-column:1/-1}.cv-doc[dir=ltr] .cv-refs{font-style:italic}.cv-doc.tight{padding-top:10mm;padding-bottom:10mm}
+.cv-doc .cv-contact-item{display:inline-flex;align-items:center;gap:3pt;margin-inline-end:9pt;white-space:nowrap}.cv-doc .cv-icon{width:1.05em;height:1.05em;color:var(--cv-accent);flex:0 0 auto}.cv-doc.twocol .cv-contact-item{margin:0}.cv-doc .cv-refs{margin:10pt 0 0;font-size:10pt;color:#555;grid-column:1/-1}.cv-doc[dir=ltr] .cv-refs{font-style:italic}.cv-doc.tight{padding-top:10mm;padding-bottom:10mm}
 /* Skill rows: same line spacing as the text, and a gap that tightens with Compact spacing. Doubled class to outrank the template rules above. */
 .cv-doc.cv-doc p.cv-skill-group{line-height:inherit}.cv-doc.cv-doc p.cv-skill-group+p.cv-skill-group{margin-top:calc(3pt*var(--s))}
 .cv-doc.has-ink .cv-name,.cv-doc.has-ink .cv-sec>h2{color:var(--cv-ink)}
