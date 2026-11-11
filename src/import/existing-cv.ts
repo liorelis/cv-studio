@@ -1,6 +1,6 @@
 import { languageKey } from '../model/languages';
 import { newProfile, newExperience, newEducation, newLanguage, uid } from '../model/defaults';
-import { plainPunctuation } from '../model/text';
+import { nameFix, plainPunctuation } from '../model/text';
 import { parseBackup } from '../model/store';
 import type { Profile, Lang, LangLevel, ItemKind, EduKind } from '../model/types';
 export const IMPORT_LIMIT = 512_000;
@@ -109,10 +109,11 @@ export function parseExistingCv(text: string, uiLang: Lang = 'he'): CvImport {
   const personal = object(r.personal ?? {}, 'personal');
   keys(personal, ['name', 'email', 'phone', 'area'], 'personal');
   p.personal = {
-    name: string(personal.name, 'personal.name', 200),
-    email: string(personal.email, 'personal.email', 200),
+    // Same clean-up as typing them in: "lior elis" -> "Lior Elis", email in lowercase.
+    name: nameFix(string(personal.name, 'personal.name', 200)),
+    email: string(personal.email, 'personal.email', 200).toLowerCase(),
     phone: string(personal.phone, 'personal.phone', 60),
-    area: string(personal.area, 'personal.area', 200),
+    area: nameFix(string(personal.area, 'personal.area', 200)),
   };
   p.summary = string(r.summary, 'summary', 1200);
   p.goal.role = string(r.targetRole, 'targetRole', 200);
