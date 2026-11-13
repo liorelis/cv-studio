@@ -48,19 +48,27 @@ export async function saveFile(
       return (e as { code?: string })?.code === 'declined' ? 'declined' : 'failed';
     }
   }
+  let url: string | undefined;
+  let anchor: HTMLAnchorElement | undefined;
   try {
     const blob = typeof data === 'string' ? new Blob([data], { type: mime }) : data;
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    url = URL.createObjectURL(blob);
+    anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    document.body.appendChild(anchor);
+    anchor.click();
     return 'saved';
   } catch {
     return 'failed';
+  } finally {
+    // Cleanup is needed even when creating, attaching or clicking the link fails.
+    anchor?.remove();
+    if (url) {
+      const objectUrl = url;
+      // Keep the URL alive briefly so the browser can start reading the download.
+      setTimeout(() => URL.revokeObjectURL(objectUrl), 4000);
+    }
   }
 }
 

@@ -8,7 +8,7 @@
   "scripts": {
     "test:coach": "esbuild scripts/check-coach.ts --bundle --platform=node --format=esm --outfile=.sites-runtime/coach-test.mjs && node .sites-runtime/coach-test.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run test:file-errors && npm run test:existing-cv && npm run test:stage1 && npm run test:stage2 && npm run test:guided && npm run test:punctuation && npm run test:skills-flow && npm run test:company-roles && npm run test:skill-groups && npm run test:emphasis && npm run test:skill-paste && npm run test:sections && npm run test:usage && npm run test:admin-insights",
+    "verify": "npm run typecheck && npm run test:file-errors && npm run test:existing-cv && npm run test:stage1 && npm run test:stage2 && npm run test:guided && npm run test:punctuation && npm run test:skills-flow && npm run test:company-roles && npm run test:skill-groups && npm run test:emphasis && npm run test:skill-paste && npm run test:sections && npm run test:usage && npm run test:admin-insights && npm run test:word-download",
     "test:api": "node scripts/check-auth.mjs",
     "install:ci": "node scripts/install-ci.mjs",
     "dev": "node scripts/run-framework.mjs dev",
@@ -32,7 +32,8 @@
     "test:admin-insights": "node scripts/check-admin-insights.mjs",
     "format": "prettier --write app src lib db worker scripts \"*.{json,md}\" docs .vscode",
     "format:check": "prettier --check app src lib db worker scripts \"*.{json,md}\" docs .vscode",
-    "ship": "npm run verify && npm run build && node scripts/prepare-cloudflare.mjs && node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json"
+    "ship": "npm run verify && npm run build && node scripts/prepare-cloudflare.mjs && node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json",
+    "test:word-download": "esbuild scripts/check-word-download.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/word-download-test.mjs && node .sites-runtime/word-download-test.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
