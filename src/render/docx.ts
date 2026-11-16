@@ -71,7 +71,8 @@ export function docxParts(p: Profile): Record<string, string> {
   const run = (t: string, o: { b?: boolean; sz?: number; color?: string } = {}) => {
     let text = plainPunctuation(rtl ? fixBidi(displayCvText(t)) : displayCvText(t));
     // An English line in a Hebrew document: keep its closing full stop or colon at the end of the English text.
-    if (rtl && !HEB.test(text) && /[A-Za-z]/.test(text)) text = text.replace(/([.!?:;,]+)(\s*)$/, '$1$2\u200E');
+    if (rtl && !HEB.test(text) && /[A-Za-z]/.test(text))
+      text = text.replace(/([.!?:;,]+)(\s*)$/, '$1$2\u200E');
     const sz = Math.round((o.sz ?? body) * fit);
     return `<w:r><w:rPr><w:rFonts w:ascii="${font}" w:hAnsi="${font}" w:cs="${font}"/>${o.b ? '<w:b/><w:bCs/>' : ''}${o.color ? `<w:color w:val="${o.color}"/>` : ''}<w:sz w:val="${sz}"/><w:szCs w:val="${sz}"/>${rtl && HEB.test(text) ? '<w:rtl/>' : ''}</w:rPr><w:t xml:space="preserve">${esc(text)}</w:t></w:r>`;
   };
@@ -89,16 +90,20 @@ export function docxParts(p: Profile): Record<string, string> {
       border?: string;
       borderSz?: number;
       borderTop?: string;
+      /** Teal Accent heading: accent bar at the start plus a light rule under it. */
+      headBar?: string;
       tabEnd?: number;
       before?: number;
       after?: number;
       center?: boolean;
     } = {},
   ) =>
-    `<w:p><w:pPr>${o.keepNext ? '<w:keepNext/>' : ''}${o.keepLines ? '<w:keepLines/>' : ''}${o.bullet && o.hl !== 'star' ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ''}${o.hl === 'bar' ? `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="12" w:space="4" w:color="${accent}"/></w:pBdr>` : ''}${o.hl === 'tint' ? `<w:shd w:val="clear" w:color="auto" w:fill="${tint}"/>` : ''}${o.hl === 'star' ? '<w:tabs><w:tab w:val="left" w:pos="340"/></w:tabs>' : o.tabEnd ? `<w:tabs><w:tab w:val="end" w:pos="${o.tabEnd}"/></w:tabs>` : ''}${o.borderTop ? `<w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="${o.borderTop}"/></w:pBdr>` : ''}${o.border ? `<w:pBdr><w:bottom w:val="single" w:sz="${o.borderSz ?? 6}" w:space="${o.borderSz ? 8 : 1}" w:color="${o.border}"/></w:pBdr>` : ''}${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${o.before ?? 0}" w:after="${o.after ?? sp(40)}"/>${o.hl === 'star' ? '<w:ind w:left="340" w:hanging="220"/>' : ''}${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${o.hl === 'star' ? run('✦', { color: accent, sz: 18 }) + '<w:r><w:tab/></w:r>' : ''}${hlRuns(runs, o.hl)}</w:p>`;
+    `<w:p><w:pPr>${o.keepNext ? '<w:keepNext/>' : ''}${o.keepLines ? '<w:keepLines/>' : ''}${o.bullet && o.hl !== 'star' ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ''}${o.hl === 'bar' ? `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="12" w:space="4" w:color="${accent}"/></w:pBdr>` : ''}${o.hl === 'tint' ? `<w:shd w:val="clear" w:color="auto" w:fill="${tint}"/>` : ''}${o.hl === 'star' ? '<w:tabs><w:tab w:val="left" w:pos="340"/></w:tabs>' : o.tabEnd ? `<w:tabs><w:tab w:val="end" w:pos="${o.tabEnd}"/></w:tabs>` : ''}${o.borderTop ? `<w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="${o.borderTop}"/></w:pBdr>` : ''}${o.headBar ? `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="18" w:space="5" w:color="${o.headBar}"/><w:bottom w:val="single" w:sz="4" w:space="2" w:color="E3E7EB"/></w:pBdr>` : ''}${o.border ? `<w:pBdr><w:bottom w:val="single" w:sz="${o.borderSz ?? 6}" w:space="${o.borderSz ? 8 : 1}" w:color="${o.border}"/></w:pBdr>` : ''}${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${o.before ?? 0}" w:after="${o.after ?? sp(40)}"/>${o.hl === 'star' ? '<w:ind w:left="340" w:hanging="220"/>' : ''}${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${o.hl === 'star' ? run('✦', { color: accent, sz: 18 }) + '<w:r><w:tab/></w:r>' : ''}${hlRuns(runs, o.hl)}</w:p>`;
 
   const classic = p.design.template === 'classic';
   const modern = p.design.template === 'modern';
+  const teal = p.design.template === 'teal';
+  const navy = '1F3A4D';
   const P: string[] = [];
   const heading = (t: string) =>
     two
@@ -136,10 +141,11 @@ export function docxParts(p: Profile): Record<string, string> {
               para(
                 run(t, {
                   b: true,
-                  sz: modern ? 22 : 21,
-                  color: ink || (classic ? '1B1B1B' : accent),
+                  sz: teal ? 25 : modern ? 22 : 21,
+                  color: teal ? navy : ink || (classic ? '1B1B1B' : accent),
                 }),
                 {
+                  headBar: teal ? accent : undefined,
                   border: classic ? ink || accent : undefined,
                   before: sp(modern ? 240 : 260),
                   after: sp(modern ? 90 : 100),
@@ -163,11 +169,15 @@ export function docxParts(p: Profile): Record<string, string> {
     if (work) {
       // Same order as the preview: role first, dates after it on the same line.
       // Modern Minimal: organisation bold, role lighter, dates grey.
-      const head = modern
-        ? (org ? run(org, { b: true, color: '111827' }) : '') +
-          (org && title ? run(' - ', { color: '9AA3AD' }) : '') +
-          (title ? run(title, { color: '1F2937' }) : '')
-        : run([org, title].filter(Boolean).join(' - '), { b: true });
+      const head = teal
+        ? (org ? run(org, { b: true, color: accent }) : '') +
+          (org && title ? run('  |  ', { color: 'C9CED4' }) : '') +
+          (title ? run(title, { b: true, color: navy }) : '')
+        : modern
+          ? (org ? run(org, { b: true, color: '111827' }) : '') +
+            (org && title ? run(' - ', { color: '9AA3AD' }) : '') +
+            (title ? run(title, { color: '1F2937' }) : '')
+          : run([org, title].filter(Boolean).join(' - '), { b: true });
       if (side)
         P.push(
           para(
@@ -176,6 +186,18 @@ export function docxParts(p: Profile): Record<string, string> {
                 ? '<w:r><w:tab/></w:r>' + run(dates.replace(/ /g, '\u00A0'), { b: true })
                 : ''),
             { keepNext: true, before: sp(80), after: sp(40), tabEnd: 10658 - left },
+          ),
+        );
+      else if (teal)
+        // Dates on the far side of the same line, in grey, as in the preview.
+        P.push(
+          para(
+            head +
+              (dates
+                ? '<w:r><w:tab/></w:r>' +
+                  run(dates.replace(/ /g, '\u00A0'), { sz: 19, color: '6B7280' })
+                : ''),
+            { keepNext: true, before: sp(80), after: sp(30), tabEnd: 10658 - left },
           ),
         );
       else
@@ -247,11 +269,13 @@ export function docxParts(p: Profile): Record<string, string> {
         sz: side ? 52 : modern ? 48 : 44,
         color: side
           ? accent
-          : modern && !p.design.color
-            ? '111827'
-            : ink || (classic ? '1B1B1B' : accent),
+          : teal && !p.design.color
+            ? navy
+            : modern && !p.design.color
+              ? '111827'
+              : ink || (classic ? '1B1B1B' : accent),
       }),
-      { after: 20, center: classic },
+      { after: 20, center: classic || teal },
     ),
   );
   if (p.goal.role.trim())
@@ -260,13 +284,13 @@ export function docxParts(p: Profile): Record<string, string> {
         emphasisParts(displayCvText(p.goal.role.trim()), p.emphasis?.headline)
           .map((part) =>
             run(part.text, {
-              sz: side ? 24 : modern ? 24 : 25,
-              color: side ? '1F1F1F' : modern ? accent : '4F4F4F',
+              sz: side ? 24 : modern || teal ? 24 : 25,
+              color: side ? '1F1F1F' : modern || teal ? accent : '4F4F4F',
               b: side || modern || part.bold,
             }),
           )
           .join(''),
-        { after: 80, center: classic },
+        { after: 80, center: classic || teal },
       ),
     );
   // Email and links are real hyperlinks (as in the PDF); the visible text and layout stay the same.
@@ -307,9 +331,9 @@ export function docxParts(p: Profile): Record<string, string> {
               (i
                 ? two
                   ? '<w:r><w:br/></w:r>'
-                  : run(side ? '  |  ' : '  ·  ', {
+                  : run(side || teal ? '  |  ' : '  ·  ', {
                       sz: side ? 20 : 19,
-                      color: side ? '1F1F1F' : '9AA3AC',
+                      color: side ? '1F1F1F' : teal ? 'C9CED4' : '9AA3AC',
                     })
                 : '') +
               (c.target
@@ -319,7 +343,7 @@ export function docxParts(p: Profile): Record<string, string> {
           .join(''),
         {
           after: side ? 80 : 60,
-          center: classic,
+          center: classic || teal,
           border: side ? accent : modern ? 'CFD5DC' : undefined,
           borderSz: side ? 20 : undefined,
         },
@@ -420,7 +444,11 @@ export function docxParts(p: Profile): Record<string, string> {
         const grouped = !!group.name && group.items.length > 1;
         if (grouped)
           P.push(
-            para(run(capFirst(group.name), { b: true }), { keepNext: true, before: sp(100), after: sp(40) }),
+            para(run(capFirst(group.name), { b: true, color: teal ? accent : undefined }), {
+              keepNext: true,
+              before: sp(100),
+              after: sp(40),
+            }),
           );
         group.items.forEach((e) => {
           const lines = e.bullets.filter((b) => b.text.trim());

@@ -326,54 +326,63 @@ export function Design({ guided = false }: { guided?: boolean }) {
           </Card>
           <Card title={t('תבנית', 'Template')} helpKey="template">
             <div className="tpl-choices" role="radiogroup" aria-label={t('תבנית', 'Template')}>
-              {(['modern', 'classic', 'minimal', 'sidebar', 'twocol'] as TemplateId[]).map((k) => {
-                const name =
-                  k === 'classic'
-                    ? 'Classic Professional'
-                    : k === 'modern'
-                      ? 'Modern Minimal'
-                      : k === 'sidebar'
-                        ? 'Side Headings'
-                        : k === 'twocol'
-                          ? 'Two Column'
-                          : 'Elegant Editorial';
-                const desc =
-                  k === 'classic'
-                    ? t('רשמי וממורכז', 'Formal, centred')
-                    : k === 'modern'
-                      ? t('נקי ועדכני', 'Clean and current')
-                      : k === 'sidebar'
-                        ? t('כותרות בטור צדדי', 'Headings in a side column')
-                        : k === 'twocol'
-                          ? t('פרטים וכישורים בטור צדדי', 'Details and skills in a side column')
-                          : t('אלגנטי, אות עם סריף', 'Elegant serif type');
-                const on = p.design.template === k;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    className={`tpl-choice${on ? ' on' : ''}`}
-                    onClick={() =>
-                      update((d) => {
-                        d.design.template = k;
-                        delete d.design.headings;
-                      })
-                    }
-                  >
-                    <TemplateThumb
-                      k={k}
-                      rtl={p.cvLang === 'he'}
-                      beside={headingsBeside({ template: k, headings: p.design.headings })}
-                    />
-                    <b>
-                      <bdi>{name}</bdi>
-                    </b>
-                    <small>{desc}</small>
-                  </button>
-                );
-              })}
+              {(['modern', 'teal', 'classic', 'minimal', 'sidebar', 'twocol'] as TemplateId[]).map(
+                (k) => {
+                  const name =
+                    k === 'classic'
+                      ? 'Classic Professional'
+                      : k === 'modern'
+                        ? 'Modern Minimal'
+                        : k === 'sidebar'
+                          ? 'Side Headings'
+                          : k === 'twocol'
+                            ? 'Two Column'
+                            : k === 'teal'
+                              ? 'Teal Accent'
+                              : 'Elegant Editorial';
+                  const desc =
+                    k === 'classic'
+                      ? t('רשמי וממורכז', 'Formal, centred')
+                      : k === 'modern'
+                        ? t('נקי ועדכני', 'Clean and current')
+                        : k === 'sidebar'
+                          ? t('כותרות בטור צדדי', 'Headings in a side column')
+                          : k === 'twocol'
+                            ? t('פרטים וכישורים בטור צדדי', 'Details and skills in a side column')
+                            : k === 'teal'
+                              ? t(
+                                  'ממורכז, פס צבע ליד כל כותרת',
+                                  'Centred, an accent bar by each heading',
+                                )
+                              : t('אלגנטי, אות עם סריף', 'Elegant serif type');
+                  const on = p.design.template === k;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      className={`tpl-choice${on ? ' on' : ''}`}
+                      onClick={() =>
+                        update((d) => {
+                          d.design.template = k;
+                          delete d.design.headings;
+                        })
+                      }
+                    >
+                      <TemplateThumb
+                        k={k}
+                        rtl={p.cvLang === 'he'}
+                        beside={headingsBeside({ template: k, headings: p.design.headings })}
+                      />
+                      <b>
+                        <bdi>{name}</bdi>
+                      </b>
+                      <small>{desc}</small>
+                    </button>
+                  );
+                },
+              )}
             </div>
             {p.design.template !== 'twocol' && (
               <div
