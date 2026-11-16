@@ -32,6 +32,12 @@ export const TEMPLATE_LOOK = {
     font: "Aptos, Calibri, 'Segoe UI', Arial, sans-serif",
     word: 'Aptos',
   },
+  /** Centred header, teal accents, a teal bar beside each heading (Calibri). */
+  teal: {
+    accent: '#2A8A8C',
+    font: "Calibri, Carlito, 'Segoe UI', Arial, sans-serif",
+    word: 'Calibri',
+  },
   minimal: { accent: '#6B1D2F', font: "Georgia, 'Times New Roman', serif", word: 'Georgia' },
   twocol: { accent: '#2D4A6B', font: 'Arial, Helvetica, sans-serif', word: 'Arial' },
   sidebar: {
@@ -52,8 +58,13 @@ export const headingsBeside = (d: { template: string; headings?: 'top' | 'side' 
 export const SIDE_SECTIONS = ['skills', 'languages', 'extra'];
 /** Two Column: when the main column is long (many work lines), education moves to the side column
  * too, so the side column does not end halfway down the page with empty space under it. */
-export function sideSectionsFor(p: { experience: { show: boolean; bullets: { text: string }[] }[]; education: { show: boolean }[] }): string[] {
-  const lines = p.experience.filter((e) => e.show).reduce((n, e) => n + 1 + e.bullets.filter((b) => b.text.trim()).length, 0);
+export function sideSectionsFor(p: {
+  experience: { show: boolean; bullets: { text: string }[] }[];
+  education: { show: boolean }[];
+}): string[] {
+  const lines = p.experience
+    .filter((e) => e.show)
+    .reduce((n, e) => n + 1 + e.bullets.filter((b) => b.text.trim()).length, 0);
   const edu = p.education.filter((e) => e.show).length;
   return lines > 12 && edu > 0 && edu <= 3 ? [...SIDE_SECTIONS, 'education'] : SIDE_SECTIONS;
 }
@@ -234,6 +245,32 @@ const CV_CSS_RAW = `
 .cv-doc .cv-head.has-photo{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:14pt;align-items:center;text-align:start}
 .cv-doc .cv-head.has-photo>*:not(.cv-photo){grid-column:2}
 .cv-photo{grid-column:1;grid-row:1/span 4;width:2.6cm;height:2.6cm;object-fit:cover;border-radius:4pt;display:block}
+/* Teal Accent: centred header with a short accent rule, headings with an accent bar, employers in the accent colour. */
+.cv-doc.teal{color:#1f2933;line-height:1.38}
+.cv-doc.teal .cv-head{text-align:center;margin-bottom:calc(10pt*var(--s))}
+.cv-doc.teal .cv-name{color:var(--cv-name-color,#1F3A4D);font-size:var(--cv-name,22pt);font-weight:700;letter-spacing:.005em;line-height:1.1}
+.cv-doc.teal .cv-target{color:var(--cv-accent);font-size:12pt;font-weight:400;margin-top:3pt}
+.cv-doc.teal .cv-target::after{content:'';display:block;width:16pt;height:1.2pt;background:var(--cv-accent);margin:5pt auto 0}
+.cv-doc.teal .cv-contact{justify-content:center;font-size:9.5pt;color:#6b7280;margin-top:6pt}
+.cv-doc.teal .cv-sep{font-size:0;padding:0}
+.cv-doc.teal .cv-sep::before{content:'|';font-size:9.5pt;color:#c9ced4;padding:0 7pt}
+.cv-doc.teal .cv-contact a{color:var(--cv-accent)}
+.cv-doc.teal .cv-sec{margin-top:calc(11pt*var(--s))}
+.cv-doc.teal .cv-sec>h2{color:#1F3A4D;font-size:var(--cv-h,12.5pt);font-weight:700;letter-spacing:0;text-transform:none;border-inline-start:2.6pt solid var(--cv-accent);border-bottom:.6pt solid #e3e7eb;padding:0 0 2pt;padding-inline-start:6pt;margin-bottom:calc(5pt*var(--s))}
+.cv-doc.teal .cv-org,.cv-doc.teal .cv-company-name{color:var(--cv-accent);font-weight:600}
+.cv-doc.teal .cv-company-name{font-size:10.5pt;margin:calc(6pt*var(--s)) 0 calc(2pt*var(--s))}
+.cv-doc.teal .cv-company-group>.cv-item{border:0;padding:0}
+.cv-doc.teal .cv-role{font-weight:700;color:#1F3A4D}
+.cv-doc.teal .cv-dash{font-size:0}
+.cv-doc.teal .cv-dash::before{content:'|';font-size:10pt;color:#c9ced4;padding:0 7pt}
+.cv-doc.teal .cv-dates{color:#6b7280;font-size:9.5pt;font-weight:400}
+.cv-doc.teal .cv-item{margin-bottom:calc(6pt*var(--s))}
+.cv-doc.teal li::marker{color:var(--cv-accent)}
+.cv-doc.teal .cv-sec-projects .cv-role{color:var(--cv-accent);font-weight:600}
+.cv-doc.teal .cv-sec-projects .cv-dash::before{content:'';padding:0 3pt}
+.cv-doc.teal .cv-sec-projects .cv-org{color:#6b7280;font-weight:400}
+.cv-doc.teal p.cv-skill-group strong{color:#1F3A4D}
+.cv-doc.teal .cv-sec-summary,.cv-doc.teal .cv-sec-skills,.cv-doc.teal .cv-sec-languages{break-inside:avoid;page-break-inside:avoid}
 `;
 /** Fit to one page: every text size in pt is scaled by --f (1 unless the person asked to fit). */
 export const CV_CSS = CV_CSS_RAW.replace(

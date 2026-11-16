@@ -372,7 +372,7 @@ export function normalizeProfile(raw: unknown): Profile {
     design: {
       template: oneOf(
         d.template,
-        ['classic', 'modern', 'minimal', 'sidebar', 'twocol'] as const,
+        ['classic', 'modern', 'minimal', 'sidebar', 'twocol', 'teal'] as const,
         'classic',
       ),
       accent:
