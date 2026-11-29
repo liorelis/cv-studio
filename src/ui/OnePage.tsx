@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 type Tail = { text: string; item?: string; kind?: string; skills?: boolean };
 /** Lines in the preview whose last row holds only a word or two: shortening them by a few words saves a whole row. */
@@ -38,92 +38,59 @@ function findTails(): Tail[] {
 import { useT } from '../i18n';
 import { useApp } from './controls';
 import type { Profile } from '../model/types';
+import { MIN_AUTO_FIT } from '../model/page-fit';
 
 /** Usable height of an A4 page in the preview (1123px minus the 14mm margins), and a typical line. */
 const PAGE_BODY = 1017;
 const LINE = 21;
-/** Smallest text scale the automatic fit may use: 11pt body becomes about 9.6pt. */
-const MIN_FIT = 0.88;
-
 type Tip = { key: string; text: string; act?: { label: string; run: () => void } };
 
-/** Helps fit the CV on one page without shrinking the text: tighter spacing, then concrete, reversible trims. */
+/** One-page preference and optional, explicitly chosen content edits. */
 export function OnePage() {
   const { p, pages, update, toast } = useApp();
   const t = useT();
-  const [fitting, setFitting] = useState<null | {
-    spacing: Profile['design']['spacing'];
-    fit?: number;
-  }>(null);
-  const latest = useRef(pages);
-  latest.current = pages;
   const fit = p.design.fit ?? 1;
   const [tails, setTails] = useState<Tail[]>([]);
   useEffect(() => {
     const id = setTimeout(() => setTails(pages > 1.001 ? findTails() : []), 300);
     return () => clearTimeout(id);
   }, [pages, p]);
-  // One step at a time: compact spacing first, then the text a little smaller, until the preview counts one page.
-  useEffect(() => {
-    if (!fitting) return;
-    const id = setTimeout(() => {
-      const before = fitting;
-      const undo = () =>
-        update((d) => {
-          d.design.spacing = before.spacing;
-          if (before.fit) d.design.fit = before.fit;
-          else delete d.design.fit;
-        });
-      if (latest.current <= 1.001) {
-        setFitting(null);
-        toast(t('נכנס לעמוד אחד. אפשר לבטל.', 'It fits on one page. You can undo.'), undo);
-        return;
-      }
-      if (p.design.spacing !== 'compact') {
-        update((d) => {
-          d.design.spacing = 'compact';
-        });
-        return;
-      }
-      if (fit > MIN_FIT + 0.001) {
-        update((d) => {
-          d.design.fit = Math.max(MIN_FIT, Math.round((fit - 0.02) * 100) / 100);
-        });
-        return;
-      }
-      setFitting(null);
-      toast(
-        t(
-          'הגענו לגודל המינימלי שעדיין נוח לקריאה, ועדיין לא נכנס. הקיצורים למטה יסגרו את הפער.',
-          'This is the smallest comfortable size and it still does not fit. The trims below will close the gap.',
-        ),
-        undo,
-      );
-    }, 220);
-    return () => clearTimeout(id);
-  }, [fitting, pages, fit, p.design.spacing]);
-  if (pages <= 1.001)
-    return p.design.fit && !fitting ? (
-      <section className="one-page" aria-label={t('התאמה לעמוד אחד', 'Fit on one page')}>
-        <p>
-          {t(
-            `הטקסט הוקטן ל-${Math.round(fit * 100)}% כדי להיכנס לעמוד אחד.`,
-            `Text scaled to ${Math.round(fit * 100)}% to fit one page.`,
-          )}{' '}
-          <button
-            type="button"
-            className="text-button"
-            onClick={() =>
-              update((d) => {
+  const control = (
+    <section className="one-page" aria-label={t('התאמה לעמוד אחד', 'Fit on one page')}>
+      <label>
+        <input
+          type="checkbox"
+          checked={p.design.autoFit !== false}
+          onChange={(e) => {
+            const enabled = e.target.checked;
+            update((d) => {
+              d.design.autoFit = enabled;
+              if (!enabled) {
                 delete d.design.fit;
-              })
-            }
-          >
-            {t('לגודל הרגיל', 'Back to normal size')}
-          </button>
-        </p>
-      </section>
-    ) : null;
+                d.design.spacing = 'normal';
+              }
+            });
+          }}
+        />{' '}
+        {t('התאמה אוטומטית לעמוד אחד', 'Automatically fit to one page')}
+      </label>
+      <p className="muted">
+        {t(
+          'קודם מצמצמים רווחים, ואז מקטינים את הטקסט בעד 4%, לגודל של לפחות 10 נקודות. שום תוכן לא נמחק. אם לא נכנס, משאירים יותר מעמוד אחד.',
+          'Spacing is tightened first, then text is reduced by up to 4%, staying at least 10pt. No content is removed. If it still does not fit, additional pages are kept.',
+        )}
+      </p>
+      {fit < 1 && (
+        <small>
+          {t(
+            `גודל הטקסט כרגע: ${Math.round(fit * 100)}% מהמקור.`,
+            `Current text size: ${Math.round(fit * 100)}% of the original.`,
+          )}
+        </small>
+      )}
+    </section>
+  );
+  if (pages <= 1.001) return control;
   const over = Math.max(1, Math.round(((pages - 1) * PAGE_BODY) / LINE));
   const persona = p.guide?.persona ?? '';
   const openWriting = (id: string, kind: string) =>
@@ -287,88 +254,71 @@ export function OnePage() {
     });
 
   return (
-    <section className="one-page" aria-label={t('להכניס לעמוד אחד', 'Fit on one page')}>
-      <p>
-        <b>
-          {over <= 3
-            ? t('כמעט בעמוד אחד.', 'Almost one page.')
-            : t(
-                `המסמך יוצא כ-${pages.toFixed(1)} עמודים.`,
-                `The CV runs to about ${pages.toFixed(1)} pages.`,
-              )}
-        </b>{' '}
-        {over <= 3
-          ? t(
-              `רק ${over === 1 ? 'שורה אחת גולשת' : `${over} שורות גולשות`} לעמוד השני. מספיק לקצר אותן, לא צריך למלא את כל העמוד.`,
-              `Only ${over} line${over === 1 ? ' spills' : 's spill'} onto page 2. Trim just that; the page does not need to be full.`,
-            )
-          : t(
-              `כדי שלא יעבור עמוד אחד, צריך לקצר בערך ${over} שורות.`,
-              `To fit one page, free up about ${over} lines.`,
-            )}
-      </p>
-      {fit <= MIN_FIT + 0.001 && (
-        <p className="muted">
-          {t(
-            'הרווחים כבר צפופים והטקסט כבר הוקטן ל-88%. מכאן רק קיצור תוכן יעזור:',
-            'Spacing is compact and the text is already at 88%. From here, only trimming content helps:',
-          )}
-        </p>
-      )}
-      {fit > MIN_FIT + 0.001 && (
-        <div className="row">
-          <button
-            type="button"
-            className="btn small primary"
-            disabled={!!fitting}
-            onClick={() => setFitting({ spacing: p.design.spacing, fit: p.design.fit })}
-          >
-            {fitting
-              ? t('מתאים…', 'Fitting…')
-              : t('להכניס לעמוד אחד אוטומטית', 'Fit to one page automatically')}
-          </button>
-        </div>
-      )}
-      <small>
-        {t(
-          'האתר מצמצם קודם את הרווחים, ואז מקטין מעט את הטקסט, עד 88%. התוכן לא משתנה.',
-          'Spacing is tightened first, then the text is reduced slightly, down to 88%. Your content does not change.',
-        )}
-      </small>
-      {tips.length > 0 && (
-        <>
-          {fit > MIN_FIT + 0.001 && (
-            <p className="muted">
-              {p.design.spacing === 'compact'
-                ? t(
-                    'הריווח כבר צפוף. מה שעוד אפשר לקצר:',
-                    'Spacing is already compact. What else can go:',
-                  )
-                : t('ואם עדיין לא נכנס:', 'If it still does not fit:')}
-            </p>
-          )}
-          <ul className="one-page-tips">
-            {tips.slice(0, 6).map((x) => (
-              <li key={x.key}>
-                <span>{x.text}</span>
-                {x.act && (
-                  <button type="button" className="text-button" onClick={x.act.run}>
-                    {x.act.label}
-                  </button>
+    <>
+      {control}
+      <section className="one-page" aria-label={t('להכניס לעמוד אחד', 'Fit on one page')}>
+        <p>
+          <b>
+            {over <= 3
+              ? t('כמעט בעמוד אחד.', 'Almost one page.')
+              : t(
+                  `המסמך יוצא כ-${pages.toFixed(1)} עמודים.`,
+                  `The CV runs to about ${pages.toFixed(1)} pages.`,
                 )}
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-      {!tips.length && p.design.spacing === 'compact' && (
-        <p className="muted">
-          {t(
-            'אין כאן משהו ברור לקצר. אפשר לקצר שורות ארוכות לשורה אחת, או להסתיר חלק פחות רלוונטי ב"סדר החלקים".',
-            'Nothing obvious to cut. Shorten long lines to one line each, or hide a less relevant section in Section order.',
-          )}
+          </b>{' '}
+          {over <= 3
+            ? t(
+                `רק ${over === 1 ? 'שורה אחת גולשת' : `${over} שורות גולשות`} לעמוד השני. מספיק לקצר אותן, לא צריך למלא את כל העמוד.`,
+                `Only ${over} line${over === 1 ? ' spills' : 's spill'} onto page 2. Trim just that; the page does not need to be full.`,
+              )
+            : t(
+                `כדי שלא יעבור עמוד אחד, צריך לקצר בערך ${over} שורות.`,
+                `To fit one page, free up about ${over} lines.`,
+              )}
         </p>
-      )}
-    </section>
+        {p.design.autoFit !== false && fit <= MIN_AUTO_FIT + 0.001 && (
+          <p className="muted">
+            {t(
+              'הגענו לגבול ההתאמה ששומר על טקסט קריא. המסמך ימשיך לעמוד נוסף, וכל התוכן נשמר. אפשר לקצר ידנית לפי ההמלצות.',
+              'The readable fitting limit has been reached. The CV continues onto another page with all content intact. You can shorten it manually using the suggestions.',
+            )}
+          </p>
+        )}
+        {tips.length > 0 && (
+          <>
+            {fit > MIN_AUTO_FIT + 0.001 && (
+              <p className="muted">
+                {p.design.spacing === 'compact'
+                  ? t(
+                      'הריווח כבר צפוף. מה שעוד אפשר לקצר:',
+                      'Spacing is already compact. What else can go:',
+                    )
+                  : t('ואם עדיין לא נכנס:', 'If it still does not fit:')}
+              </p>
+            )}
+            <ul className="one-page-tips">
+              {tips.slice(0, 6).map((x) => (
+                <li key={x.key}>
+                  <span>{x.text}</span>
+                  {x.act && (
+                    <button type="button" className="text-button" onClick={x.act.run}>
+                      {x.act.label}
+                    </button>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {!tips.length && p.design.spacing === 'compact' && (
+          <p className="muted">
+            {t(
+              'אין כאן משהו ברור לקצר. אפשר לקצר שורות ארוכות לשורה אחת, או להסתיר חלק פחות רלוונטי ב"סדר החלקים".',
+              'Nothing obvious to cut. Shorten long lines to one line each, or hide a less relevant section in Section order.',
+            )}
+          </p>
+        )}
+      </section>
+    </>
   );
 }
