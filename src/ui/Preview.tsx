@@ -5,15 +5,15 @@ import { CvDocument } from '../render/CvDocument';
 import { useApp } from './controls';
 import { SectionOrder } from './SectionOrder';
 import { nextPageFit } from '../model/page-fit';
+import { printedPageCount } from '../model/pagination';
 
 // A4 at 96dpi: 794 x 1123 px. Print margins are 14mm top/bottom (≈53px), so
 // each printed page holds about 1017px of content.
 const PAGE_W = 794;
 const MARGIN = 53;
-const CONTENT_H = 1123 - MARGIN * 2;
 
 export function Preview() {
-  const { p, setPages, update } = useApp();
+  const { p, pages, setPages, update } = useApp();
   // Fitting to one page also narrows the top and bottom margins to 10mm (38px), as in the PDF and Word.
   const margin = p.design.fit ? 38 : MARGIN;
   // A few pixels of safety: printers round line heights up, so a page filled to the last pixel spills.
@@ -26,7 +26,6 @@ export function Preview() {
   const [clean, setClean] = useState(false);
   const [scale, setScale] = useState(0.5);
   const [h, setH] = useState(1123);
-  const [pages, setLocal] = useState(1);
   const [cutKey, setCuts] = useState('');
 
   useEffect(() => {
@@ -40,17 +39,21 @@ export function Preview() {
   const [fontsReady, setFontsReady] = useState(false);
   useEffect(() => {
     let active = true;
+    setFontsReady(false);
     void document.fonts.ready.then(() => {
       if (active) setFontsReady(true);
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [p.design.template, p.cvLang]);
 
   useLayoutEffect(() => {
     const shown = sheet.current?.firstElementChild as HTMLElement | null;
-    if (!shown) return;
+    const real = measure.current?.firstElementChild as HTMLElement | null;
+    // A display:none preview has zero-height content. It must never publish a fake one-page count.
+    // Measure the fixed-width print copy even while the phone is showing its reading view.
+    if (!shown || !real?.offsetHeight || !fontsReady || document.fonts.status !== 'loaded') return;
     // Count pages on a hidden copy without preview placeholders (empty-role bars, empty sections),
     // so the count matches the PDF. Page-break lines are drawn on the visible copy.
     const simulate = (el: HTMLElement) => {
@@ -113,10 +116,9 @@ export function Preview() {
         : Math.max(0, full - margin * 2) / contentH;
       return { n, cuts, full };
     };
-    const real = measure.current?.firstElementChild as HTMLElement | null;
     const view = simulate(shown);
-    const n = real && real.offsetHeight ? simulate(real).n : view.n;
-    setLocal(n);
+    const n = simulate(real).n;
+    setPages(n);
     setCuts(n > 1.001 ? view.cuts.map((c) => Math.round(c)).join(',') : '');
     setH(Math.max(1123, Math.ceil(view.full)));
     // Use this render's actual print copy, never the previous global page count.
@@ -138,9 +140,6 @@ export function Preview() {
     }, 220);
     return () => clearTimeout(timer);
   });
-  useEffect(() => {
-    setPages(pages);
-  }, [pages, setPages, margin]);
   useEffect(() => {
     const w = wrap.current;
     if (!w) return;
@@ -205,11 +204,16 @@ export function Preview() {
               {t(`גודל ${Math.round(scale * 100)}%`, `${Math.round(scale * 100)}% size`)} ·{' '}
             </span>
           )}
-          {pages <= 1.001
-            ? t('עמוד אחד', 'One page')
-            : pages < 1.05
-              ? t('קצת יותר מעמוד', 'Just over one page')
-              : t(`כ-${pages.toFixed(1)} עמודים`, `About ${pages.toFixed(1)} pages`)}
+          <span
+            className="pv-page-count"
+            role="status"
+            aria-live="polite"
+            data-page-count={printedPageCount(pages)}
+          >
+            {printedPageCount(pages) === 1
+              ? t('עמוד אחד', 'One page')
+              : t(`${printedPageCount(pages)} עמודים`, `${printedPageCount(pages)} pages`)}
+          </span>
         </span>
       </div>
       <p className="muted pv-tip">

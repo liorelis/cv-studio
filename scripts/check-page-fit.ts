@@ -3,6 +3,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { defaultDesign, newProfile, newExperience, normalizeProfile } from '../src/model/defaults';
 import { nextPageFit, MIN_AUTO_FIT } from '../src/model/page-fit';
+import { printedPageCount } from '../src/model/pagination';
 import { backupJSON, parseBackup } from '../src/model/store';
 import { CvDocument } from '../src/render/CvDocument';
 import { docxParts } from '../src/render/docx';
@@ -93,3 +94,20 @@ for (const cvLang of ['he', 'en'] as const) {
 console.log(
   'PASS one-page defaults, opt-out/backup, bounded measured fitting, readable body sizes, and content retention in Hebrew/English across six HTML/Word templates',
 );
+
+// Physical page labels use the same tolerance as fitting and never show fractional counts.
+for (const [usage, count] of [
+  [0, 1],
+  [0.7, 1],
+  [1, 1],
+  [1.001, 1],
+  [1.01, 2],
+  [1.7, 2],
+  [2, 2],
+  [2.02, 3],
+  [NaN, 1],
+  [Infinity, 1],
+]) {
+  assert.equal(printedPageCount(usage), count);
+}
+console.log('PASS physical page count labels and boundary tolerance');
