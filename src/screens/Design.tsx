@@ -763,14 +763,16 @@ export function Design({ guided = false }: { guided?: boolean }) {
             />
           )}
         </div>
-        <div className="sticky-side" hidden={guided}>
-          <Card>
-            <Preview />
-          </Card>
-          <Card>
-            <Findings />
-          </Card>
-        </div>
+        {!guided && (
+          <div className="sticky-side">
+            <Card>
+              <Preview />
+            </Card>
+            <Card>
+              <Findings />
+            </Card>
+          </div>
+        )}
       </div>
     </div>
   );

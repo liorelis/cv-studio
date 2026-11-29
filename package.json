@@ -34,7 +34,8 @@
     "format": "prettier --write app src lib db worker scripts \"*.{json,md}\" docs .vscode",
     "format:check": "prettier --check app src lib db worker scripts \"*.{json,md}\" docs .vscode",
     "ship": "npm run verify && npm run build && node scripts/prepare-cloudflare.mjs && node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js deploy --config dist/server/wrangler.personal.json",
-    "test:page-fit": "esbuild scripts/check-page-fit.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/page-fit-test.mjs && node .sites-runtime/page-fit-test.mjs"
+    "test:page-fit": "esbuild scripts/check-page-fit.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/page-fit-test.mjs && node .sites-runtime/page-fit-test.mjs",
+    "test:pagination": "esbuild scripts/pagination-fixtures.ts --bundle --platform=node --format=esm --outfile=.sites-runtime/pagination-fixtures.mjs && node .sites-runtime/pagination-fixtures.mjs && node scripts/check-pagination.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
