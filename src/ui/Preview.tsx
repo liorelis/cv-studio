@@ -4,6 +4,7 @@ import { useT } from '../i18n';
 import { CvDocument } from '../render/CvDocument';
 import { useApp } from './controls';
 import { SectionOrder } from './SectionOrder';
+import { nextPageFit } from '../model/page-fit';
 
 // A4 at 96dpi: 794 x 1123 px. Print margins are 14mm top/bottom (≈53px), so
 // each printed page holds about 1017px of content.
@@ -34,6 +35,17 @@ export function Preview() {
     sync();
     mobile.addEventListener('change', sync);
     return () => mobile.removeEventListener('change', sync);
+  }, []);
+
+  const [fontsReady, setFontsReady] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void document.fonts.ready.then(() => {
+      if (active) setFontsReady(true);
+    });
+    return () => {
+      active = false;
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -107,6 +119,24 @@ export function Preview() {
     setLocal(n);
     setCuts(n > 1.001 ? view.cuts.map((c) => Math.round(c)).join(',') : '');
     setH(Math.max(1123, Math.ceil(view.full)));
+    // Use this render's actual print copy, never the previous global page count.
+    // Hidden previews must not drive layout. Wait for fonts before trusting the measurement.
+    if (
+      !real?.offsetHeight ||
+      !wrap.current?.clientWidth ||
+      !fontsReady ||
+      document.fonts.status !== 'loaded'
+    )
+      return;
+    const next = nextPageFit(p.design, n);
+    if (!next) return;
+    const timer = setTimeout(() => {
+      update((draft) => {
+        if (draft.updatedAt !== p.updatedAt) return;
+        Object.assign(draft.design, next);
+      });
+    }, 220);
+    return () => clearTimeout(timer);
   });
   useEffect(() => {
     setPages(pages);

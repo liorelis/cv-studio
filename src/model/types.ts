@@ -133,6 +133,8 @@ export interface Design {
   textSize?: number;
   /** Fit to one page: scales all text (0.85-1). Unset means 1. */
   fit?: number;
+  /** Try compact spacing and a small text reduction. False keeps manual layout. */
+  autoFit?: boolean;
   /** Where section headings sit: above the section or in a side column. Unset: the template's own default (side for Side Headings). */
   headings?: 'top' | 'side';
   headingSize?: number;

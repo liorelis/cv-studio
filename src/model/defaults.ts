@@ -54,6 +54,7 @@ export function defaultDesign(): Design {
     accent: '#1F5C6B',
     font: 'arial',
     spacing: 'normal',
+    autoFit: true,
     order: defaultOrder(''),
     hidden: [],
   };
@@ -387,6 +388,7 @@ export function normalizeProfile(raw: unknown): Profile {
       ...(d.headings === 'top' || d.headings === 'side'
         ? { headings: d.headings as 'top' | 'side' }
         : {}),
+      autoFit: d.autoFit !== false,
       ...(typeof d.fit === 'number' && d.fit >= 0.85 && d.fit < 1
         ? { fit: Math.round(d.fit * 100) / 100 }
         : {}),

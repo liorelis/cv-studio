@@ -557,6 +557,7 @@ export function Design({ guided = false }: { guided?: boolean }) {
                 onChange={(v: Spacing) =>
                   update((d) => {
                     d.design.spacing = v;
+                    d.design.autoFit = false;
                   })
                 }
                 options={[
