@@ -385,7 +385,6 @@ export function ExistingCvImport() {
                             }
                           : null,
                       );
-                      Checked(false);
                     }}
                   >
                     <option value="">{t('בחירת רמה', 'Choose a level')}</option>
@@ -409,7 +408,6 @@ export function ExistingCvImport() {
                           }
                         : null,
                     );
-                    Checked(false);
                   }}
                 >
                   {t('לא להוסיף את השפה הזאת', 'Leave this language out')}
@@ -438,6 +436,14 @@ export function ExistingCvImport() {
                 'I checked the source and want to open these details as my draft',
               )}
             </label>
+            {candidate.pendingLanguages.length > 0 && (
+              <p className="note">
+                {t(
+                  'כדי להמשיך, בחרו למעלה רמה לכל שפה, או "לא להוסיף את השפה הזאת".',
+                  'To continue, choose a level for each language above, or "Leave this language out".',
+                )}
+              </p>
+            )}
             <div className="row">
               <button
                 type="button"
