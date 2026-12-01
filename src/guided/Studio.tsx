@@ -31,6 +31,7 @@ import {
 import { History } from './HistoryHelper';
 import { Writing } from './WritingPanel';
 import { JobPanel } from './JobPanel';
+import { JobStep } from './JobStep';
 import { Feedback } from '../ui/Feedback';
 import { newEducation, newExperience, newLanguage, uid } from '../model/defaults';
 import { storyLines } from './role-story';
@@ -53,7 +54,7 @@ export const INITIAL_GUIDE: GuideState = {
 };
 const initialQ = [
   'role',
-  'persona',
+  'role',
   'language',
   'roles',
   'education',
@@ -85,7 +86,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
   const steps = useRef<HTMLElement>(null);
   const stageNames = [
     t('פתיחה', 'Welcome'),
-    t('כיוון', 'Direction'),
+    t('המשרה', 'The job'),
     t('פרטים', 'Details'),
     t('ניסיון', 'Experience'),
     t('לימודים', 'Education'),
@@ -609,7 +610,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
         </section>
       </section>
     );
-  } else if (g.stage === 1) {
+  } else if (g.stage === 1 || (g.stage === 2 && g.question === 'persona')) {
     if (g.question === 'persona')
       body = ask(
         t('מה הכי מתאים לכם כרגע?', 'What best describes your situation?'),
@@ -644,69 +645,27 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             }
           />
         </>,
-        () => nextQ('role'),
+        () => stage(1),
         () => move({ stage: 2, question: 'contact', item: '', edu: '' }),
         t(
           'הבחירה עוזרת לבחור מאיפה להתחיל. היא לא תופיע בקורות החיים.',
           'This helps choose where to start. It will not appear in your CV.',
         ),
       );
-    else if (g.question === 'ad')
-      body = ask(
-        t('יש מודעת משרה להתאים אליה?', 'Have a job ad to tailor your CV to?'),
-        t('ניסיון בשירות לקוחות, Excel ואנגלית', 'Customer service experience, Excel and English'),
-        <>
-          {textField(
-            t('מודעת המשרה', 'Job ad'),
-            p.goal.jobAd,
-            (v) =>
-              update((d) => {
-                d.goal.jobAd = v;
-                d.goal.targeted = v ? 'yes' : 'no';
-              }),
-            t('הדביקו את דרישות המשרה כאן', 'Paste the job requirements here'),
-            'text',
-            true,
-          )}
-          <button className="btn ghost" onClick={() => nextQ('role')}>
-            {t('מעדיפים לכתוב רק שם משרה', 'Use a job title instead')}
-          </button>
-        </>,
-        () => stage(eduFirst ? 4 : 3),
-        () => nextQ('role'),
-        t(
-          'המודעה נשמרת במכשיר. נשווה אזכורים של דרישות בלי להוסיף ניסיון שלא ציינתם.',
-          'The ad stays on your device. We compare requirement mentions without adding experience.',
-        ),
-      );
     else
       body = ask(
-        t('לאיזו משרה נבנה את קורות החיים?', 'Which job are you applying for?'),
+        t('לאיזו משרה נבנה את קורות החיים?', 'Which job is this CV for?'),
         t('למשל: מנהלת צוות שירות', 'For example: Customer Service Team Lead'),
-        <>
-          {textField(
-            t('משרה רצויה', 'Target role'),
-            p.goal.role,
-            (v) =>
-              update((d) => {
-                d.goal.role = v;
-              }),
-            t('למשל: מנהלת צוות שירות', 'For example: Customer Service Team Lead'),
-          )}
-          <button className="btn ghost" onClick={() => nextQ('ad')}>
-            {t('יש לי מודעת משרה להדבקה', 'I have a job ad to paste')}
-          </button>
-        </>,
+        <JobStep />,
         () => stage(eduFirst ? 4 : 3),
-        () => nextQ('persona'),
+        () => move({ stage: 2, question: 'persona', item: '', edu: '' }),
+        t(
+          'שם המשרה מופיע מתחת לשם שלכם. המודעה נשמרת רק במכשיר, והבדיקה מראה אילו דרישות כבר מופיעות בקורות החיים, בלי להוסיף שום דבר בעצמה.',
+          'The job title appears under your name. The ad stays on your device, and the check shows which requirements your CV already mentions, without adding anything itself.',
+        ),
       );
   } else if (g.stage === 2) {
-    const key =
-      g.question === 'language' || g.question === 'name'
-        ? g.question
-        : g.question === 'persona'
-          ? 'language'
-          : 'contact';
+    const key = g.question === 'language' || g.question === 'name' ? g.question : 'contact';
     if (key === 'language')
       body = ask(
         t('באיזו שפה יהיו קורות החיים?', 'What language should your CV use?'),
@@ -980,7 +939,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             )}
           </div>
         </div>,
-        () => stage(1),
+        () => nextQ('persona'),
         () => nextQ('name'),
       );
     }
@@ -1438,10 +1397,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
         )}
       </>,
       () => stage(eduFirst ? 8 : 4),
-      () =>
-        eduFirst
-          ? stage(4)
-          : move({ stage: 1, question: p.goal.jobAd.trim() ? 'ad' : 'role', item: '', edu: '' }),
+      () => (eduFirst ? stage(4) : move({ stage: 1, question: 'role', item: '', edu: '' })),
     );
   else if (g.stage === 4 || g.stage === 8) {
     if (g.question === 'skills')
@@ -1700,10 +1656,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           )}
         </>,
         () => stage(eduFirst ? 3 : 8),
-        () =>
-          eduFirst
-            ? move({ stage: 1, question: p.goal.jobAd.trim() ? 'ad' : 'role', item: '', edu: '' })
-            : stage(3),
+        () => (eduFirst ? move({ stage: 1, question: 'role', item: '', edu: '' }) : stage(3)),
       );
   } else if (g.stage === 5)
     body = ask(
@@ -2409,7 +2362,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
         {g.stage > 0 && (
           <aside className="guided-preview">
             <Preview />
-            {jobPanel}
+            {g.stage !== 1 && jobPanel}
           </aside>
         )}
       </main>

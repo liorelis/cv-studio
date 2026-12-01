@@ -237,6 +237,21 @@ export function normalizeProfile(raw: unknown): Profile {
       stage: oneOf(g.stage, ['entry', 'experienced', 'switch', ''] as const, ''),
       targeted: oneOf(g.targeted, ['yes', 'no', ''] as const, ''),
       jobAd: str(g.jobAd, 20000),
+      ...(str(g.company, 200) ? { company: str(g.company, 200) } : {}),
+      ...(() => {
+        const jobs = arr(g.jobs)
+          .map(obj)
+          .map((j) => ({
+            id: str(j.id, 60) || uid(),
+            role: str(j.role, 200),
+            company: str(j.company, 200),
+            jobAd: str(j.jobAd, 20000),
+            ...(typeof j.summary === 'string' ? { summary: str(j.summary, 1200) } : {}),
+          }))
+          .filter((j) => j.role || j.company || j.jobAd)
+          .slice(0, 12);
+        return jobs.length ? { jobs } : {};
+      })(),
     },
     personal: {
       name: nameFix(str(p.name, 200)),

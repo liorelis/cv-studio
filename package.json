@@ -8,7 +8,7 @@
   "scripts": {
     "test:coach": "esbuild scripts/check-coach.ts --bundle --platform=node --format=esm --outfile=.sites-runtime/coach-test.mjs && node .sites-runtime/coach-test.mjs",
     "typecheck": "tsc --noEmit",
-    "verify": "npm run typecheck && npm run test:file-errors && npm run test:existing-cv && npm run test:stage1 && npm run test:stage2 && npm run test:guided && npm run test:punctuation && npm run test:skills-flow && npm run test:company-roles && npm run test:skill-groups && npm run test:emphasis && npm run test:skill-paste && npm run test:sections && npm run test:usage && npm run test:admin-insights && npm run test:cv-import && npm run test:page-fit",
+    "verify": "npm run typecheck && npm run test:file-errors && npm run test:existing-cv && npm run test:stage1 && npm run test:stage2 && npm run test:guided && npm run test:punctuation && npm run test:skills-flow && npm run test:company-roles && npm run test:skill-groups && npm run test:emphasis && npm run test:skill-paste && npm run test:sections && npm run test:usage && npm run test:admin-insights && npm run test:cv-import && npm run test:job-stage && npm run test:page-fit",
     "test:api": "node scripts/check-auth.mjs",
     "install:ci": "node scripts/install-ci.mjs",
     "dev": "node scripts/run-framework.mjs dev",
@@ -30,6 +30,7 @@
     "test:skill-paste": "esbuild scripts/check-skill-paste.ts --bundle --platform=node --format=esm --outfile=.sites-runtime/skill-paste-test.mjs && node .sites-runtime/skill-paste-test.mjs",
     "test:sections": "esbuild scripts/check-sections.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/sections-test.mjs && node .sites-runtime/sections-test.mjs",
     "test:admin-insights": "node scripts/check-admin-insights.mjs",
+    "test:job-stage": "esbuild scripts/check-job-stage.ts --bundle --platform=node --format=esm --external:react --external:react-dom/* --outfile=.sites-runtime/job-stage-test.mjs && node .sites-runtime/job-stage-test.mjs",
     "test:cv-import": "esbuild scripts/check-cv-import.ts --bundle --platform=node --format=esm --outfile=.sites-runtime/cv-import-test.mjs && node .sites-runtime/cv-import-test.mjs",
     "format": "prettier --write app src lib db worker scripts \"*.{json,md}\" docs .vscode",
     "format:check": "prettier --check app src lib db worker scripts \"*.{json,md}\" docs .vscode",
