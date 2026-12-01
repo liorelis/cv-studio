@@ -15,7 +15,7 @@ export const STAGE_HASHES = [
 ] as const;
 const questions = [
   'role',
-  'persona',
+  'role',
   'language',
   'roles',
   'education',

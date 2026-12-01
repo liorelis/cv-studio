@@ -167,6 +167,20 @@ export interface Goal {
   stage: Stage | '';
   targeted: 'yes' | 'no' | '';
   jobAd: string;
+  /** Company of the job applied for. Not shown in the CV. */
+  company?: string;
+  /** Other jobs saved in this draft. The job in the fields above is the active one. */
+  jobs?: SavedJob[];
+}
+
+/** A job the person is also applying for. Switching keeps all CV content; the headline, the
+ * summary saved with that job and the requirement check follow the job. */
+export interface SavedJob {
+  id: string;
+  role: string;
+  company: string;
+  jobAd: string;
+  summary?: string;
 }
 
 export interface Personal {
