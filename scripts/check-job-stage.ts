@@ -25,6 +25,13 @@ assert.deepEqual(
   [false, false, true],
 );
 
+assert.deepEqual(
+  requirementLines('Requirements:\n• 3+ years of IT experience\n1. Python\n2) SQL knowledge').map(
+    (x) => x.text,
+  ),
+  ['3+ years of IT experience', 'Python', 'SQL knowledge'].filter((x) => x.split(' ').length >= 2),
+);
+
 // The check reads the CV; it never changes it.
 const p = newProfile();
 p.skills = ['Excel', 'Zendesk'];

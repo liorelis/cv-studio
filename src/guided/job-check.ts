@@ -83,7 +83,8 @@ export function requirementLines(ad: string): { text: string; optional: boolean 
       mode = h;
       continue;
     }
-    const text = raw.replace(/^[•●▪◦*·\-–\d.)]+\s*/, '').trim();
+    // Bullets and list numbers ("1." "2)") go; "3+ years" keeps its number.
+    const text = raw.replace(/^(?:[•●▪◦*·\-–]+|\d{1,2}[.)](?!\d))\s*/, '').trim();
     if (text.split(/\s+/).length < 2 || text.length > 400) continue;
     const optional =
       mode === 'optional' ||
