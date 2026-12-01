@@ -22,7 +22,7 @@ import { INITIAL_GUIDE, Studio } from './guided/Studio';
 import { startEditorSession, ownsEditor, onEditorConflict } from './model/editor-session';
 import { guideFromHash, legacyStep } from './model/navigation';
 import { NavigationSync } from './guided/NavigationSync';
-import { safeFileName, saveFile } from './platform';
+import { printPage, safeFileName, saveFile } from './platform';
 
 export default function App() {
   const [initial, setInitial] = useState<{ profile: Profile; savedAt: number } | null>(null);
@@ -252,9 +252,23 @@ function ResumeEditor({ initial, initialSavedAt }: { initial: Profile; initialSa
       return () => clearTimeout(timer);
     }
   }, [notice]);
+  // A saved version printed instead of the draft, only while its print dialog is open.
+  const [printOverride, PrintOverride] = useState<Profile | null>(null);
+  const printCv = useCallback((cv: Profile, title: string) => {
+    PrintOverride(cv);
+    window.setTimeout(() => {
+      const reset = () => {
+        PrintOverride(null);
+        window.removeEventListener('afterprint', reset);
+      };
+      window.addEventListener('afterprint', reset);
+      printPage(title);
+      window.setTimeout(reset, 1500);
+    }, 80);
+  }, []);
   const api: AppApi = useMemo(
-    () => ({ p: profile, update, go, toast, pages, setPages, focusReq }),
-    [profile, update, go, toast, pages, focusReq],
+    () => ({ p: profile, update, go, toast, pages, setPages, focusReq, printCv }),
+    [profile, update, go, toast, pages, focusReq, printCv],
   );
   return (
     <UiLang.Provider value={profile.uiLang}>
@@ -310,8 +324,10 @@ function ResumeEditor({ initial, initialSavedAt }: { initial: Profile; initialSa
           </div>
         )}
         <div className="print-root">
-          {profile.design.fit ? <style>{'@media print{@page{size:A4;margin:10mm 11mm}}'}</style> : null}
-          <CvDocument profile={profile} />
+          {(printOverride ?? profile).design.fit ? (
+            <style>{'@media print{@page{size:A4;margin:10mm 11mm}}'}</style>
+          ) : null}
+          <CvDocument profile={printOverride ?? profile} />
         </div>
       </AppCtx.Provider>
     </UiLang.Provider>

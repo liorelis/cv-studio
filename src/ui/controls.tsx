@@ -16,6 +16,8 @@ export interface AppApi {
   setPages: (n: number) => void;
   /** last navigation target; screens with collapsed parts open the matching one */
   focusReq: { id: string; n: number } | null;
+  /** Prints (save as PDF) another copy of the CV, such as the version sent with an application. */
+  printCv: (cv: Profile, title: string) => void;
 }
 export const App = createContext<AppApi | null>(null);
 export function useApp(): AppApi {

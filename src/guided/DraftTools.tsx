@@ -1,3 +1,4 @@
+import { openMyJobs } from './MyJobs';
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '../i18n';
 import { useApp } from '../ui/controls';
@@ -119,6 +120,17 @@ export function DraftTools() {
               )}
             </p>
             <div className="draft-tool-buttons">
+              <button
+                className="btn"
+                onClick={(e) => {
+                  (
+                    e.currentTarget.closest('details') as HTMLDetailsElement | null
+                  )?.removeAttribute('open');
+                  openMyJobs();
+                }}
+              >
+                {t('המשרות שלי', 'My jobs')}
+              </button>
               <button className="btn" onClick={backup}>
                 {t('הורדת גיבוי', 'Download backup')}
               </button>

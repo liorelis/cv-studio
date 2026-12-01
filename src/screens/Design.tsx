@@ -17,6 +17,7 @@ import {
   headingsBeside,
 } from '../render/cvStyles';
 import { buildDocx } from '../render/docx';
+import { openMyJobs } from '../guided/MyJobs';
 import { Card, Choice, ScreenHead, Seg, StepNav, useApp } from '../ui/controls';
 import { Findings, useFindings } from '../ui/Findings';
 import { OnePage } from '../ui/OnePage';
@@ -269,6 +270,26 @@ export function Design({ guided = false }: { guided?: boolean }) {
                 {t('גיבוי לקובץ', 'Backup file')}
               </button>
             </div>
+            <p className="apply-hint">
+              {(p.goal.jobTitle || '').trim()
+                ? t(
+                    `שולחים את זה ל-${p.goal.jobTitle}? סמנו שהגשתם, ויישמר עותק של הגרסה הזאת.`,
+                    `Sending this to ${p.goal.jobTitle}? Mark it as applied and this version is kept.`,
+                  )
+                : t(
+                    'רוצים לזכור לאיזו משרה שלחתם איזו גרסה? אפשר לעקוב ב"המשרות שלי".',
+                    'Want to remember which version went to which job? Track it in "My jobs".',
+                  )}{' '}
+              <button
+                type="button"
+                className="text-button"
+                onClick={() => openMyJobs(!!(p.goal.jobTitle || '').trim())}
+              >
+                {(p.goal.jobTitle || '').trim()
+                  ? t('הגשתי למשרה הזאת', 'I applied to this job')
+                  : t('המשרות שלי', 'My jobs')}
+              </button>
+            </p>
             {pdfNote && (
               <div className="pdf-note" role="status">
                 {pdfNote === 'inapp' ? (

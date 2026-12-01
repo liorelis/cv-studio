@@ -32,6 +32,7 @@ import { History } from './HistoryHelper';
 import { Writing } from './WritingPanel';
 import { JobPanel } from './JobPanel';
 import { JobStep } from './JobStep';
+import { MyJobs, MyJobsButton } from './MyJobs';
 import { Feedback } from '../ui/Feedback';
 import { newEducation, newExperience, newLanguage, uid } from '../model/defaults';
 import { storyLines } from './role-story';
@@ -2184,6 +2185,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
             )}
           </span>
           <div className="header-options">
+            <MyJobsButton />
             <DraftTools />
             <Seg
               label={t('שפת הממשק', 'Interface language')}
@@ -2366,6 +2368,7 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
           </aside>
         )}
       </main>
+      <MyJobs toJobStage={() => stage(1)} />
       <footer className="guided-footer">
         <details className="footer-feedback">
           <summary>{t('יש לכם הערה? שלחו משוב', 'Have a comment? Send feedback')}</summary>

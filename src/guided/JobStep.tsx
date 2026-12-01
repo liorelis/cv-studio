@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useT } from '../i18n';
 import { useApp } from '../ui/controls';
 import { uid } from '../model/defaults';
@@ -10,7 +10,8 @@ import { requirementTerms, type RequirementTerm } from './job-check';
 export function switchJob(d: Profile, next: SavedJob | null): void {
   const g = d.goal;
   const jobs = (g.jobs || []).filter((j) => !next || j.id !== next.id);
-  if ((g.jobTitle || '').trim() || g.jobAd.trim() || (g.company || '').trim())
+  // Only a job with a title is kept; the screens ask for one first.
+  if ((g.jobTitle || '').trim())
     jobs.unshift({
       id: uid(),
       ...(g.jobTitle ? { jobTitle: g.jobTitle } : {}),
@@ -33,14 +34,9 @@ export function switchJob(d: Profile, next: SavedJob | null): void {
 }
 
 export function JobStep() {
-  const { p, update, toast } = useApp();
+  const { p, update } = useApp();
   const t = useT();
-  const [confirmDelete, ConfirmDelete] = useState('');
   const g = p.goal;
-  const jobs = g.jobs || [];
-  const label = (j: { jobTitle?: string; company?: string }) =>
-    [(j.jobTitle || '').trim(), (j.company || '').trim()].filter(Boolean).join(' · ') ||
-    t('משרה בלי שם', 'Untitled job');
   return (
     <div className="job-step">
       <p className="muted">
@@ -133,75 +129,12 @@ export function JobStep() {
         </button>
       )}
 
-      <details className="job-list" open={jobs.length > 0}>
-        <summary>
-          {jobs.length
-            ? t(`משרות נוספות ששמרתם (${jobs.length})`, `Other saved jobs (${jobs.length})`)
-            : t('מגישים לכמה משרות?', 'Applying to more than one job?')}
-        </summary>
-        <p className="muted">
-          {t(
-            'שומרים כל משרה ועוברים ביניהן. התוכן נשאר אותו דבר; לכל משרה נשמרים המודעה, הכותרת והתקציר שלה.',
-            'Save each job and switch between them. Your content stays the same; each job keeps its own ad, headline and summary.',
-          )}
-        </p>
-        {jobs.length > 0 && (
-          <ul className="job-saved">
-            {jobs.map((j) => (
-              <li key={j.id}>
-                <span dir="auto">{label(j)}</span>
-                <span className="row">
-                  <button
-                    type="button"
-                    className="btn"
-                    onClick={() => {
-                      update((d) => switchJob(d, j));
-                      toast(t(`עברתם ל: ${label(j)}`, `Switched to: ${label(j)}`));
-                    }}
-                  >
-                    {t('מעבר', 'Switch')}
-                  </button>
-                  {confirmDelete === j.id ? (
-                    <button
-                      type="button"
-                      className="btn danger"
-                      onClick={() => {
-                        update((d) => {
-                          d.goal.jobs = (d.goal.jobs || []).filter((x) => x.id !== j.id);
-                          if (!d.goal.jobs.length) delete d.goal.jobs;
-                        });
-                        ConfirmDelete('');
-                      }}
-                    >
-                      {t('כן, להסיר', 'Yes, remove')}
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      className="text-button"
-                      aria-label={t(`הסרת ${label(j)}`, `Remove ${label(j)}`)}
-                      onClick={() => ConfirmDelete(j.id)}
-                    >
-                      {t('הסרה', 'Remove')}
-                    </button>
-                  )}
-                </span>
-              </li>
-            ))}
-          </ul>
+      <p className="muted small">
+        {t(
+          'מגישים לכמה משרות? ב"המשרות שלי" בראש האתר שומרים משרות, עוברים ביניהן ועוקבים אחרי ההגשות.',
+          'Applying to several jobs? "My jobs" at the top keeps your jobs, switches between them and tracks applications.',
         )}
-        <button
-          type="button"
-          className="btn"
-          disabled={!g.jobAd.trim() && !(g.jobTitle || '').trim()}
-          onClick={() => {
-            update((d) => switchJob(d, null));
-            toast(t('המשרה נשמרה. אפשר להדביק משרה נוספת.', 'Job saved. Paste another job.'));
-          }}
-        >
-          {t('+ שמירה והוספת משרה נוספת', '+ Save and add another job')}
-        </button>
-      </details>
+      </p>
     </div>
   );
 }

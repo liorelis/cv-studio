@@ -153,7 +153,7 @@ const FIELDS = [
   '',
 ] as const;
 
-export function normalizeProfile(raw: unknown): Profile {
+export function normalizeProfile(raw: unknown, depth = 0): Profile {
   const r = obj(plainContent(raw));
   const base = newProfile();
   const g = obj(r.goal);
@@ -224,6 +224,34 @@ export function normalizeProfile(raw: unknown): Profile {
         if (v) out[s] = v;
       }
       return Object.keys(out).length ? out : undefined;
+    })(),
+    ...(() => {
+      // Nested copies are normalised like any draft, without their own history of applications.
+      const apps =
+        depth > 0
+          ? []
+          : arr(r.applications)
+              .map(obj)
+              .filter((a) => str(a.jobTitle, 200).trim() && a.cv && typeof a.cv === 'object')
+              .slice(0, 60)
+              .map((a) => ({
+                id: str(a.id, 60) || uid(),
+                jobTitle: str(a.jobTitle, 200),
+                company: str(a.company, 200),
+                link: /^https?:\/\/\S+$/i.test(str(a.link, 1000).trim())
+                  ? str(a.link, 1000).trim()
+                  : '',
+                date: /^\d{4}-\d{2}-\d{2}$/.test(str(a.date, 10)) ? str(a.date, 10) : '',
+                status: oneOf(
+                  a.status,
+                  ['applied', 'interview', 'offer', 'rejected', 'withdrawn'] as const,
+                  'applied',
+                ),
+                notes: str(a.notes, 4000),
+                jobAd: str(a.jobAd, 20000),
+                cv: snapshotOf(normalizeProfile(a.cv, depth + 1)),
+              }));
+      return apps.length ? { applications: apps } : {};
     })(),
     backupMilestones: arr(r.backupMilestones).filter(
       (x): x is string => typeof x === 'string' && ['first-role', 'review', 'design'].includes(x),
@@ -426,4 +454,16 @@ export function normalizeProfile(raw: unknown): Profile {
     },
     updatedAt: typeof r.updatedAt === 'number' ? r.updatedAt : Date.now(),
   };
+}
+
+/** A frozen copy of the CV for an application: content and design, without the draft's own
+ * navigation, saved jobs or other applications. */
+export function snapshotOf(p: Profile): Profile {
+  const copy: Profile = JSON.parse(JSON.stringify(p));
+  delete copy.applications;
+  delete copy.guide;
+  delete copy.resumeGuide;
+  delete copy.backupMilestones;
+  delete copy.goal.jobs;
+  return copy;
 }

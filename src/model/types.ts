@@ -175,6 +175,24 @@ export interface Goal {
   jobs?: SavedJob[];
 }
 
+export type ApplicationStatus = 'applied' | 'interview' | 'offer' | 'rejected' | 'withdrawn';
+
+/** One application: the job, where it stands, and the CV exactly as it was sent. */
+export interface Application {
+  id: string;
+  jobTitle: string;
+  company: string;
+  /** Link to the job ad (http/https only). */
+  link: string;
+  /** YYYY-MM-DD */
+  date: string;
+  status: ApplicationStatus;
+  notes: string;
+  jobAd: string;
+  /** The CV as it was when applying. Later edits to the draft do not change it. */
+  cv: Profile;
+}
+
 /** A job the person is also applying for. Switching keeps all CV content; the headline, the
  * summary saved with that job and the requirement check follow the job. */
 export interface SavedJob {
@@ -220,6 +238,8 @@ export interface Profile {
   guide?: GuideState;
   resumeGuide?: GuideState;
   backupMilestones?: string[];
+  /** Jobs applied to, each with a frozen copy of the CV that was sent. */
+  applications?: Application[];
   v: 1;
   uiLang: Lang;
   cvLang: Lang;

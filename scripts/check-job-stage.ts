@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { newProfile, normalizeProfile } from '../src/model/defaults';
+import { newProfile, normalizeProfile, snapshotOf } from '../src/model/defaults';
 import { switchJob } from '../src/guided/JobStep';
 import { requirementLines, requirementTerms } from '../src/guided/job-check';
 
@@ -89,6 +89,59 @@ const old = normalizeProfile({ personal: {}, goal: { role: 'X', jobAd: '' } });
 assert.equal('jobs' in old.goal, false);
 assert.equal('company' in old.goal, false);
 assert.equal('jobTitle' in old.goal, false);
+// A job without a title is never saved to the list.
+const untitled = newProfile();
+untitled.goal.jobAd = 'Requirements:\n- Something';
+switchJob(untitled, null);
+assert.equal(untitled.goal.jobs, undefined);
+
+// Applications keep a frozen copy of the CV.
+const live = newProfile();
+live.personal.name = 'Dana Levi';
+live.summary = 'Version one';
+live.goal.jobs = [{ id: 'x', jobTitle: 'Other', company: '', jobAd: '', role: '' }];
+live.applications = [
+  {
+    id: 'a1',
+    jobTitle: 'Analyst',
+    company: 'Acme',
+    link: 'https://example.com/job',
+    date: '2026-12-01',
+    status: 'applied',
+    notes: '',
+    jobAd: '',
+    cv: snapshotOf(live),
+  },
+];
+live.summary = 'Version two';
+const saved = normalizeProfile(JSON.parse(JSON.stringify(live)));
+assert.equal(saved.summary, 'Version two');
+assert.equal(saved.applications?.[0].cv.summary, 'Version one', 'the copy keeps what was sent');
+assert.equal(saved.applications?.[0].cv.applications, undefined, 'no nested applications');
+assert.equal(saved.applications?.[0].cv.goal.jobs, undefined);
+assert.equal(saved.applications?.[0].cv.guide, undefined);
+const odd = normalizeProfile({
+  personal: {},
+  applications: [
+    {
+      jobTitle: 'A',
+      link: 'javascript:alert(1)',
+      date: 'yesterday',
+      status: 'won',
+      cv: { personal: {} },
+    },
+    { jobTitle: '', cv: { personal: {} } },
+  ],
+});
+assert.equal(odd.applications?.length, 1);
+assert.equal(odd.applications?.[0].link, '');
+assert.equal(odd.applications?.[0].date, '');
+assert.equal(odd.applications?.[0].status, 'applied');
+assert.equal('applications' in normalizeProfile({ personal: {} }), false);
+console.log(
+  'PASS my jobs: titled jobs only, frozen CV copies per application, safe links, old drafts unchanged',
+);
+
 console.log(
   'PASS job stage: requirement lines, requirement topics in and not in the CV, read-only, switching jobs keeps content with a headline and summary per job, backups',
 );
