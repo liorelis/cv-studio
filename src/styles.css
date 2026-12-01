@@ -3430,6 +3430,14 @@ textarea {
 .cv-item {
   position: relative;
 }
+/* In the printed PDF an item must stay in normal flow: a positioned item is drawn after the
+   headings, so its text lands at the end of the PDF and job-site parsers (ATS) read the
+   section headings with nothing under them. */
+@media print {
+  .cv-item {
+    position: static;
+  }
+}
 .cv-preview-marker {
   position: absolute;
   inset-inline-start: -43px;

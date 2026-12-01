@@ -271,6 +271,8 @@ const CV_CSS_RAW = `
 .cv-doc.teal .cv-sec-projects .cv-org{color:#6b7280;font-weight:400}
 .cv-doc.teal p.cv-skill-group strong{color:#1F3A4D}
 .cv-doc.teal .cv-sec-summary,.cv-doc.teal .cv-sec-skills,.cv-doc.teal .cv-sec-languages{break-inside:avoid;page-break-inside:avoid}
+/* Hebrew is never letter-spaced: spaced letters read badly and come out of the PDF as single letters, which job sites cannot read. */
+.cv-doc[lang=he] .cv-sec>h2,.cv-doc[lang=he] .cv-name{letter-spacing:0}
 `;
 /** Fit to one page: every text size in pt is scaled by --f (1 unless the person asked to fit). */
 export const CV_CSS = CV_CSS_RAW.replace(
