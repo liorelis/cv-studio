@@ -34,6 +34,7 @@ assert.deepEqual(
 
 // The check reads the CV; it never changes it.
 const p = newProfile();
+p.cvLang = 'en';
 p.skills = ['Excel', 'Zendesk'];
 p.summary = 'Customer service shift manager. Built automations.';
 const before = JSON.stringify(p);
@@ -53,6 +54,23 @@ assert.deepEqual(
   ],
 );
 assert.equal(JSON.stringify(p), before);
+
+// A Hebrew CV gets Hebrew topic names; "ב-Excel" is Excel; benefits and soft skills are not topics.
+const heCv = newProfile();
+heCv.skills = ['Excel'];
+const he = requirementTerms(
+  'דרישות התפקיד:\n- שליטה מלאה ב-Excel\n- ניסיון בתמיכה טכנית - חובה\n- אנגלית ברמה גבוהה\n- היכרות עם Jira - יתרון\nמה אנחנו מציעים:\n- ארוחות צהריים וחדר כושר',
+  heCv,
+);
+assert.deepEqual(
+  he.map((x) => [x.label, x.found, x.optional]),
+  [
+    ['Excel', true, false],
+    ['תמיכה טכנית', false, false],
+    ['אנגלית', false, false],
+    ['Jira', false, true],
+  ],
+);
 
 // Switching jobs keeps all content; the headline and summary are kept per job.
 const d = newProfile();

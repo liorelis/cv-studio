@@ -12,7 +12,25 @@ const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
-const content = (p: Profile) => JSON.stringify({ ...snapshotOf(p), goal: undefined });
+/** What the reader of the CV sees: content, headline and design, not save times or navigation. */
+const content = (p: Profile) =>
+  JSON.stringify([
+    p.cvLang,
+    p.goal.role,
+    p.personal,
+    p.links,
+    p.summary,
+    p.experience,
+    p.education,
+    p.skills,
+    p.languages,
+    p.extra,
+    p.design,
+    p.sectionTitles,
+    p.customSectionTitle,
+    p.skillSections,
+    p.emphasis,
+  ]);
 const safeLink = (v: string) => (/^https?:\/\/\S+$/i.test(v.trim()) ? v.trim() : '');
 
 /** Opens "My jobs" from anywhere: window.dispatchEvent(new Event('cv-studio:my-jobs')) */
@@ -102,7 +120,7 @@ export function MyJobs({ toJobStage }: { toJobStage: () => void }) {
         </div>
 
         <section>
-          <h3>{t('המשרה שאני עובדת עליה עכשיו', 'The job I am working on now')}</h3>
+          <h3>{t('המשרה הנוכחית', 'Current job')}</h3>
           {title ? (
             <p className="my-jobs-current" dir="auto">
               <b>{label(g)}</b>
@@ -435,6 +453,14 @@ function ApplyForm({
         });
       }}
     >
+      {!p.experience.length && !p.education.length && (
+        <p className="note">
+          {t(
+            'קורות החיים עדיין כמעט ריקים. אם כבר שלחתם גרסה אחרת, כדאי למלא אותם קודם, כדי שהעותק שיישמר יהיה מה שבאמת נשלח.',
+            'Your CV is still almost empty. If you sent another version, fill it in first so the saved copy is what you actually sent.',
+          )}
+        </p>
+      )}
       <p className="muted">
         {t(
           'יישמר עותק של קורות החיים בדיוק כמו שהם עכשיו. שינויים אחר כך לא ישנו אותו.',

@@ -321,13 +321,16 @@ export function requirementTerms(ad: string, p: Profile): RequirementTerm[] {
   };
   for (const line of lines) {
     const covered: string[] = [];
-    for (const [label, ...aliases] of VOCAB)
+    for (const [en, ...aliases] of VOCAB)
       if (aliases.some((a) => mentions(line.text, a))) {
-        add(label, aliases, line);
+        // Hebrew CVs get the Hebrew name of the topic when there is one.
+        const he = aliases.find((a) => /[א-ת]/.test(a));
+        add(p.cvLang === 'he' && he ? he : en, aliases, line);
         covered.push(...aliases.map((a) => a.toLowerCase()));
       }
     (line.text.match(WORD) || []).forEach((w, i) => {
-      const word = w.replace(/[.,]+$/, '');
+      // "ב-Excel": the Hebrew prefix is not part of the name.
+      const word = w.replace(/[.,]+$/, '').replace(/^[א-ת]{1,3}[-־]/, '');
       // Product and tool names: acronyms, CamelCase, or a capital letter mid-sentence (Zendesk).
       const proper = i > 0 && /^[A-Z][a-z]{2,}$/.test(word) && !STOP.has(word.toLowerCase());
       if ((!TECH.test(word) && !proper) || NOT_TECH.has(word)) return;
