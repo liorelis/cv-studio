@@ -167,6 +167,8 @@ export interface Goal {
   stage: Stage | '';
   targeted: 'yes' | 'no' | '';
   jobAd: string;
+  /** The job title in the ad. Not shown in the CV (the headline under the name is `role`). */
+  jobTitle?: string;
   /** Company of the job applied for. Not shown in the CV. */
   company?: string;
   /** Other jobs saved in this draft. The job in the fields above is the active one. */
@@ -177,9 +179,12 @@ export interface Goal {
  * summary saved with that job and the requirement check follow the job. */
 export interface SavedJob {
   id: string;
-  role: string;
+  /** The job title in the ad. */
+  jobTitle?: string;
   company: string;
   jobAd: string;
+  /** The CV headline used for this job. */
+  role: string;
   summary?: string;
 }
 

@@ -1,4 +1,5 @@
 import type { Profile, SectionId } from '../model/types';
+import { mentions } from './text-match';
 
 /**
  * Line-by-line check of a job ad against the CV. For each requirement line it shows which of its
@@ -22,6 +23,10 @@ const STOP = new Set(
   knowledge understanding familiarity familiar proficiency proficient skills skill working work works related relevant required requirement requirements
   preferred advantage bonus nice must-have must preferably ideally similar equivalent background degree environment level using use tools tool across
   within well both any all each new role roles systems system platform platforms solutions environments
+  genuine passion passionate curiosity curious about how way ways people inclination create clear paired thrive thriving significant
+  substantial demonstrate potential candidate candidates approach out up fluent fluency fast-moving fast moving dynamic motivated
+  self-motivated independent independently team-player player eager willing desire love enjoy great real true key core ideal
+  someone person who what when where which while whether make makes making help helps helping get getting take ensure
   של את עם על או וכן גם כמו כגון כולל לפחות שנות שנים שנה ניסיון ידע היכרות הבנה יכולת יכולות מוכח מוכחת מוכחות גבוהה גבוה טובה טוב טובות מצוינת
   מצוין חובה יתרון יתרונות רצוי דרישות דרישה תפקיד המשרה משרה בתחום תחום עבודה עם ב ל ה ו מ ש כ זה זו אשר שהוא שהיא אנו אנחנו אתה את הם הן
   מאוד רבה רב רבות בעל בעלת בעלי בעלות עבודה בעבודה עבודת שליטה מלאה ברמה רמה שנתיים מערכת מערכות שונות שונים מגוון`.split(
@@ -42,7 +47,7 @@ function heading(line: string): 'required' | 'optional' | 'other' | 'skip' | nul
   )
     return 'optional';
   if (
-    /^(requirements|job requirements|required qualifications|minimum qualifications|basic qualifications|qualifications|what you(?:'|’)ll need|what you need|what you bring|what we(?:'|’)re looking for|who you are|about you|you have|must have|all you need is|skills|דרישות(?: התפקיד| המשרה| חובה)?|מה נדרש|מה אנחנו מחפשים|את\/ה|כישורים נדרשים|דרישות חובה|מי את\/ה)$/.test(
+    /^(requirements|job requirements|apply if you have|you should have|we(?:'|’)re looking for|we are looking for|required qualifications|minimum qualifications|basic qualifications|qualifications|what you(?:'|’)ll need|what you need|what you bring|what we(?:'|’)re looking for|who you are|about you|you have|must have|all you need is|skills|דרישות(?: התפקיד| המשרה| חובה)?|מה נדרש|מה אנחנו מחפשים|את\/ה|כישורים נדרשים|דרישות חובה|מי את\/ה)$/.test(
       h,
     )
   )
@@ -134,8 +139,9 @@ export function keyTerms(line: string): string[] {
   const out: string[] = [];
   for (const w of words) {
     const lw = w.toLowerCase();
-    const base = forms(lw);
-    if (base.some((f) => STOP.has(f))) continue;
+    // Acronyms (IT, AI, HR) are kept even when the lower-case form is a common word.
+    const acronym = /^[A-Z]{2,5}s?$/.test(w);
+    if (!acronym && (STOP.has(lw) || STOP.has(lw.replace(HEB_PREFIX, '')))) continue;
     if (/^\d+\+?$/.test(lw)) continue;
     if (lw.length < 2 || (lw.length < 3 && !/^[A-Z0-9]{2}$/.test(w))) continue;
     if (!out.includes(w)) out.push(w);
@@ -198,4 +204,138 @@ export function checkRequirements(ad: string, p: Profile): RequirementCheck[] {
           : 'missing';
     return { text, optional, status, found, missing, where };
   });
+}
+
+/* ---------- requirement terms (the chips) ---------- */
+
+/** Common requirement topics, each with Hebrew and English forms. */
+const VOCAB: string[][] = [
+  ['Automation', 'automation', 'automations', 'automating', 'אוטומציה', 'אוטומציות'],
+  ['Workflows', 'workflow', 'workflows', 'תהליכי עבודה'],
+  ['Scripting', 'scripting', 'scripts', 'סקריפטים'],
+  ['Low-code', 'low-code', 'no-code', 'לואו קוד'],
+  ['APIs', 'API', 'APIs', 'integrations', 'integration', 'אינטגרציה', 'אינטגרציות'],
+  ['Troubleshooting', 'troubleshooting', 'פתרון תקלות', 'תקלות'],
+  ['Documentation', 'documentation', 'תיעוד'],
+  ['Training', 'training', 'trainings', 'הדרכה', 'הדרכות'],
+  ['Networking', 'networking', 'network', 'networks', 'רשתות', 'תקשורת נתונים'],
+  [
+    'Information security',
+    'information security',
+    'security',
+    'cybersecurity',
+    'אבטחת מידע',
+    'סייבר',
+  ],
+  [
+    'Identity and access management',
+    'identity and access management',
+    'IAM',
+    'permissions',
+    'הרשאות',
+  ],
+  ['Endpoints', 'endpoint', 'endpoints', 'devices', 'עמדות קצה'],
+  ['SaaS administration', 'SaaS', 'SaaS administration', 'ניהול SaaS'],
+  ['Business systems', 'business systems', 'מערכות מידע', 'מערכות עסקיות', 'מערכות ארגוניות'],
+  ['Implementation', 'implementation', 'implementing', 'rollout', 'הטמעה', 'הטמעת'],
+  [
+    'Change management',
+    'change management',
+    'organizational change',
+    'ניהול שינויים',
+    'שינוי ארגוני',
+  ],
+  ['Process improvement', 'process improvement', 'processes', 'שיפור תהליכים', 'תהליכים'],
+  ['Onboarding', 'onboarding', 'offboarding', 'קליטה', 'קליטת עובדים'],
+  ['Project management', 'project management', 'ניהול פרויקטים'],
+  ['Team management', 'team management', 'team leadership', 'leading a team', 'ניהול צוות'],
+  [
+    'Stakeholder management',
+    'stakeholders',
+    'stakeholder management',
+    'ממשקים',
+    'עבודה מול ממשקים',
+  ],
+  ['Customer service', 'customer service', 'customer support', 'שירות לקוחות'],
+  ['Technical support', 'technical support', 'IT support', 'helpdesk', 'help desk', 'תמיכה טכנית'],
+  ['Data analysis', 'data analysis', 'analytics', 'ניתוח נתונים'],
+  ['Reporting', 'reporting', 'reports', 'דוחות', 'דיווח'],
+  ['Dashboards', 'dashboards', 'dashboard', 'דשבורדים'],
+  ['Budgeting', 'budget', 'budgeting', 'תקציב', 'תקציבים'],
+  ['Sales', 'sales', 'מכירות'],
+  ['Negotiation', 'negotiation', 'משא ומתן'],
+  ['Recruitment', 'recruitment', 'recruiting', 'גיוס'],
+  ['Compliance', 'compliance', 'regulation', 'רגולציה', 'ציות'],
+  ['Communication', 'communication skills', 'communication', 'תקשורת בין אישית', 'יכולת ביטוי'],
+  ['Hebrew', 'Hebrew', 'עברית'],
+  ['English', 'English', 'אנגלית'],
+  ['Arabic', 'Arabic', 'ערבית'],
+  ['Russian', 'Russian', 'רוסית'],
+  ['Agents', 'agents', 'AI agents', 'סוכנים', 'סוכני AI'],
+  ['Monitoring', 'monitoring', 'ניטור'],
+  ['Bookkeeping', 'bookkeeping', 'הנהלת חשבונות'],
+  ['Payments', 'payments', 'תשלומים'],
+  ['Reconciliation', 'reconciliation', 'reconciliations', 'התאמות'],
+  [
+    'Bachelor’s degree',
+    "bachelor's degree",
+    'bachelor degree',
+    'B.A',
+    'B.Sc',
+    'BA',
+    'BSc',
+    'תואר ראשון',
+  ],
+];
+
+const TECH =
+  /^(?:[A-Z]{2,6}s?|[A-Z][a-z]+[A-Z][A-Za-z]*|[A-Z][A-Za-z]*\.(?:js|io)|[A-Z0-9][A-Za-z0-9]*(?:[-/][A-Za-z0-9]+)+)$/;
+const NOT_TECH = new Set(['I', 'A', 'We', 'You', 'Our', 'The', 'CV', 'OR', 'AND', 'EU', 'USA']);
+
+export interface RequirementTerm {
+  label: string;
+  aliases: string[];
+  optional: boolean;
+  source: string;
+  found: boolean;
+}
+
+/** The topics, tools and skills the requirements name, each marked as in the CV or not. */
+export function requirementTerms(ad: string, p: Profile): RequirementTerm[] {
+  const lines = requirementLines(ad);
+  const cv = cvLines(p).join('\n');
+  const cvWords = new Set((cv.match(WORD) || []).flatMap(forms));
+  const out = new Map<string, RequirementTerm>();
+  const add = (label: string, aliases: string[], line: { text: string; optional: boolean }) => {
+    const key = label.toLowerCase();
+    const prev = out.get(key);
+    if (prev) {
+      if (!line.optional) prev.optional = false;
+      return;
+    }
+    const found = aliases.some(
+      (a) => mentions(cv, a) || (!/\s/.test(a) && forms(a).some((f) => cvWords.has(f))),
+    );
+    out.set(key, { label, aliases, optional: line.optional, source: line.text, found });
+  };
+  for (const line of lines) {
+    const covered: string[] = [];
+    for (const [label, ...aliases] of VOCAB)
+      if (aliases.some((a) => mentions(line.text, a))) {
+        add(label, aliases, line);
+        covered.push(...aliases.map((a) => a.toLowerCase()));
+      }
+    (line.text.match(WORD) || []).forEach((w, i) => {
+      const word = w.replace(/[.,]+$/, '');
+      // Product and tool names: acronyms, CamelCase, or a capital letter mid-sentence (Zendesk).
+      const proper = i > 0 && /^[A-Z][a-z]{2,}$/.test(word) && !STOP.has(word.toLowerCase());
+      if ((!TECH.test(word) && !proper) || NOT_TECH.has(word)) return;
+      if (
+        covered.some((c) => c === word.toLowerCase() || c.split(/\s+/).includes(word.toLowerCase()))
+      )
+        return;
+      add(word, [word, ...(word.endsWith('s') ? [word.slice(0, -1)] : [])], line);
+    });
+  }
+  return [...out.values()].slice(0, 40);
 }

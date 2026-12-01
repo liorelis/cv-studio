@@ -660,8 +660,8 @@ export function Studio({ saved, savedAt = 0 }: { saved: string; savedAt?: number
         () => stage(eduFirst ? 4 : 3),
         () => move({ stage: 2, question: 'persona', item: '', edu: '' }),
         t(
-          'שם המשרה מופיע מתחת לשם שלכם. המודעה נשמרת רק במכשיר, והבדיקה מראה אילו דרישות כבר מופיעות בקורות החיים, בלי להוסיף שום דבר בעצמה.',
-          'The job title appears under your name. The ad stays on your device, and the check shows which requirements your CV already mentions, without adding anything itself.',
+          'מגייסים ומערכות סינון מחפשים בקורות החיים את הדרישות של המשרה. הבדיקה מראה אילו מהן כבר מופיעות אצלכם ואילו לא, כדי שתוכלו להוסיף ניסיון אמיתי ששכחתם, במילים של המודעה. היא לא מוסיפה שום דבר בעצמה, והמודעה נשמרת רק במכשיר.',
+          'Recruiters and screening software look for the job’s requirements in your CV. The check shows which ones your CV already mentions and which it does not, so you can add real experience you forgot, in the ad’s words. It adds nothing itself, and the ad stays on your device.',
         ),
       );
   } else if (g.stage === 2) {

@@ -8022,3 +8022,53 @@ textarea.example-raw {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.job-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 760px) {
+  .job-row {
+    grid-template-columns: 1fr;
+  }
+}
+.job-check h3 {
+  font-size: 14px;
+  margin: 12px 0 6px;
+}
+.job-chips {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.job-chips li {
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 14px;
+  border: 1px solid var(--line);
+  cursor: default;
+}
+.job-chips.missing li {
+  background: #fff7e6;
+  border-color: #ecd49a;
+}
+.job-chips.found li {
+  background: #eef7ef;
+  border-color: #b9dcbd;
+  color: #2f6b3a;
+}
+.job-check .job-note {
+  font-size: 13px;
+  margin-top: 10px;
+}
+.job-list > summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.job-copy-title {
+  justify-self: start;
+  margin-top: -10px;
+}

@@ -3,29 +3,33 @@ import { useT } from '../i18n';
 import { useApp } from '../ui/controls';
 import { uid } from '../model/defaults';
 import type { Profile, SavedJob } from '../model/types';
-import { checkRequirements, type RequirementCheck } from './job-check';
+import { requirementTerms, type RequirementTerm } from './job-check';
 
-/** Saves the active job into the list and makes `next` the active one. Content is untouched,
- * except the summary, which is kept per job. */
+/** Saves the active job into the list and makes `next` the active one. CV content is untouched;
+ * the headline and the summary are kept per job. */
 export function switchJob(d: Profile, next: SavedJob | null): void {
   const g = d.goal;
   const jobs = (g.jobs || []).filter((j) => !next || j.id !== next.id);
-  if (g.role.trim() || g.jobAd.trim() || (g.company || '').trim())
+  if ((g.jobTitle || '').trim() || g.jobAd.trim() || (g.company || '').trim())
     jobs.unshift({
       id: uid(),
-      role: g.role,
+      ...(g.jobTitle ? { jobTitle: g.jobTitle } : {}),
       company: g.company || '',
       jobAd: g.jobAd,
+      role: g.role,
       summary: d.summary,
     });
-  g.role = next?.role || '';
+  g.jobTitle = next?.jobTitle || '';
   g.company = next?.company || '';
   g.jobAd = next?.jobAd || '';
   g.targeted = g.jobAd ? 'yes' : g.targeted === 'no' ? 'no' : '';
-  if (next?.summary !== undefined && next.summary.trim()) d.summary = next.summary;
+  // A new job keeps the current headline and summary; a saved job brings back its own.
+  if (next?.role?.trim()) g.role = next.role;
+  if (next?.summary?.trim()) d.summary = next.summary;
   g.jobs = jobs.slice(0, 12);
   if (!g.jobs.length) delete g.jobs;
   if (!g.company) delete g.company;
+  if (!g.jobTitle) delete g.jobTitle;
 }
 
 export function JobStep() {
@@ -34,65 +38,55 @@ export function JobStep() {
   const [confirmDelete, ConfirmDelete] = useState('');
   const g = p.goal;
   const jobs = g.jobs || [];
-  const label = (j: { role: string; company?: string }) =>
-    [j.role.trim(), (j.company || '').trim()].filter(Boolean).join(' · ') ||
+  const label = (j: { jobTitle?: string; company?: string }) =>
+    [(j.jobTitle || '').trim(), (j.company || '').trim()].filter(Boolean).join(' · ') ||
     t('משרה בלי שם', 'Untitled job');
   return (
     <div className="job-step">
-      <div className="job-why">
-        <h2>{t('למה זה חשוב', 'Why this matters')}</h2>
-        <p>
-          {t(
-            'מגייסים עוברים על קורות חיים בשניות ומחפשים בהם את הדרישות של המשרה. הרבה חברות גם מסננות קורות חיים במערכת שמחפשת מילים מהמודעה. כשמדביקים כאן את המודעה, האתר עובר על כל דרישה ומראה מה כבר מופיע בקורות החיים שלכם ומה עוד לא. כך אפשר להוסיף ניסיון אמיתי ששכחתם, במילים שהמשרה משתמשת בהן.',
-            'Recruiters scan a CV in seconds, looking for the job’s requirements. Many companies also filter CVs with software that looks for words from the ad. Paste the ad here and the site goes through each requirement, showing what your CV already mentions and what it does not, so you can add real experience you forgot, in the words the job uses.',
-          )}
-        </p>
+      <p className="muted">
+        {t(
+          'מדביקים את מודעת המשרה, ורואים אילו דרישות כבר מופיעות בקורות החיים ואילו עוד לא. לא חובה.',
+          'Paste the job ad and see which requirements your CV already mentions and which it does not. Optional.',
+        )}
+      </p>
+      <div className="job-row">
+        <label className="fld">
+          <span>{t('שם המשרה במודעה', 'Job title in the ad')}</span>
+          <input
+            value={g.jobTitle || ''}
+            maxLength={200}
+            dir="auto"
+            onChange={(e) =>
+              update((d) => {
+                d.goal.jobTitle = e.target.value;
+              })
+            }
+          />
+        </label>
+        <label className="fld">
+          <span>{t('חברה', 'Company')}</span>
+          <input
+            value={g.company || ''}
+            maxLength={200}
+            dir="auto"
+            onChange={(e) =>
+              update((d) => {
+                d.goal.company = e.target.value;
+              })
+            }
+          />
+        </label>
       </div>
       <label className="fld">
-        <span>{t('שם המשרה', 'Job title')}</span>
-        <input
-          value={g.role}
-          maxLength={200}
-          placeholder={t('למשל: מנהלת צוות שירות', 'For example: Customer Service Team Lead')}
-          onChange={(e) =>
-            update((d) => {
-              d.goal.role = e.target.value;
-            })
-          }
-        />
-        <small className="muted">
-          {t('מופיע בקורות החיים מתחת לשם שלכם.', 'Shown in your CV under your name.')}
-        </small>
-      </label>
-      <label className="fld">
-        <span>{t('חברה (לא חובה)', 'Company (optional)')}</span>
-        <input
-          value={g.company || ''}
-          maxLength={200}
-          placeholder={t('למשל: שם החברה', 'For example: the company name')}
-          onChange={(e) =>
-            update((d) => {
-              d.goal.company = e.target.value;
-            })
-          }
-        />
-        <small className="muted">
-          {t(
-            'לא מופיע בקורות החיים. עוזר לזהות את המשרה כשיש כמה.',
-            'Not shown in your CV. Helps tell jobs apart.',
-          )}
-        </small>
-      </label>
-      <label className="fld">
-        <span>{t('מודעת המשרה והדרישות', 'Job ad and requirements')}</span>
+        <span>{t('מודעת המשרה', 'Job ad')}</span>
         <textarea
           value={g.jobAd}
           maxLength={20000}
-          rows={9}
+          rows={6}
           dir="auto"
           placeholder={t(
-            'הדביקו כאן את כל המודעה: תיאור התפקיד, דרישות ויתרונות. אפשר להוסיף גם דברים שאמרו לכם בשיחה עם המגייסת.',
-            'Paste the whole ad here: the role, requirements and advantages. You can also add what the recruiter told you.',
+            'הדביקו כאן את המודעה, כולל הדרישות. נשמר רק במכשיר שלכם.',
+            'Paste the ad here, including the requirements. Stays on your device.',
           )}
           onChange={(e) =>
             update((d) => {
@@ -101,22 +95,54 @@ export function JobStep() {
             })
           }
         />
-        <small className="muted">
-          {t(
-            'נשמר רק במכשיר שלכם ולא נשלח לשרת.',
-            'Stays on your device and is not sent to the server.',
-          )}
-        </small>
       </label>
 
       <JobCheck />
 
-      <div className="job-list">
-        <h2>{t('מגישים לכמה משרות?', 'Applying to more than one job?')}</h2>
+      <label className="fld">
+        <span>{t('הכותרת שלכם בקורות החיים', 'Your headline in the CV')}</span>
+        <input
+          value={g.role}
+          maxLength={200}
+          dir="auto"
+          placeholder={t('למשל: מנהלת צוות שירות', 'For example: Customer Service Team Lead')}
+          onChange={(e) =>
+            update((d) => {
+              d.goal.role = e.target.value;
+            })
+          }
+        />
+        <small className="muted">
+          {t(
+            'השורה שמתחת לשם. לא חייבת להיות שם המשרה: אפשר לכתוב את התפקיד או התחום שלכם.',
+            'The line under your name. It does not have to be the job title: use your own role or field.',
+          )}
+        </small>
+      </label>
+      {!!g.jobTitle?.trim() && g.jobTitle.trim() !== g.role.trim() && (
+        <button
+          type="button"
+          className="text-button job-copy-title"
+          onClick={() =>
+            update((d) => {
+              d.goal.role = d.goal.jobTitle || '';
+            })
+          }
+        >
+          {t(`להשתמש בשם המשרה: ${g.jobTitle.trim()}`, `Use the job title: ${g.jobTitle.trim()}`)}
+        </button>
+      )}
+
+      <details className="job-list" open={jobs.length > 0}>
+        <summary>
+          {jobs.length
+            ? t(`משרות נוספות ששמרתם (${jobs.length})`, `Other saved jobs (${jobs.length})`)
+            : t('מגישים לכמה משרות?', 'Applying to more than one job?')}
+        </summary>
         <p className="muted">
           {t(
-            'שמרו כל משרה כאן ועברו ביניהן. כל התוכן של קורות החיים נשאר אותו דבר. מה שמשתנה לכל משרה: שם המשרה מתחת לשם, התקציר (נשמר לכל משרה בנפרד) והבדיקה מול הדרישות. אחרי מעבר, הורידו PDF חדש לאותה משרה.',
-            'Save each job here and switch between them. All your CV content stays the same. What changes per job: the title under your name, the summary (kept separately for each job) and the requirement check. After switching, download a new PDF for that job.',
+            'שומרים כל משרה ועוברים ביניהן. התוכן נשאר אותו דבר; לכל משרה נשמרים המודעה, הכותרת והתקציר שלה.',
+            'Save each job and switch between them. Your content stays the same; each job keeps its own ad, headline and summary.',
           )}
         </p>
         {jobs.length > 0 && (
@@ -130,15 +156,10 @@ export function JobStep() {
                     className="btn"
                     onClick={() => {
                       update((d) => switchJob(d, j));
-                      toast(
-                        t(
-                          `עברתם למשרה: ${label(j)}. התוכן לא השתנה.`,
-                          `Switched to: ${label(j)}. Your content is unchanged.`,
-                        ),
-                      );
+                      toast(t(`עברתם ל: ${label(j)}`, `Switched to: ${label(j)}`));
                     }}
                   >
-                    {t('מעבר למשרה הזאת', 'Switch to this job')}
+                    {t('מעבר', 'Switch')}
                   </button>
                   {confirmDelete === j.id ? (
                     <button
@@ -172,107 +193,72 @@ export function JobStep() {
         <button
           type="button"
           className="btn"
-          disabled={!g.role.trim() && !g.jobAd.trim()}
+          disabled={!g.jobAd.trim() && !(g.jobTitle || '').trim()}
           onClick={() => {
             update((d) => switchJob(d, null));
-            toast(
-              t(
-                'המשרה נשמרה. אפשר למלא עכשיו משרה נוספת.',
-                'Job saved. You can fill in another job now.',
-              ),
-            );
+            toast(t('המשרה נשמרה. אפשר להדביק משרה נוספת.', 'Job saved. Paste another job.'));
           }}
         >
           {t('+ שמירה והוספת משרה נוספת', '+ Save and add another job')}
         </button>
-      </div>
+      </details>
     </div>
   );
 }
 
-/** Each requirement line of the ad, with what the CV already mentions. Not a score. */
+/** What the requirements name, split into what the CV mentions and what it does not. Not a score. */
 export function JobCheck({ compact = false }: { compact?: boolean }) {
   const { p } = useApp();
   const t = useT();
-  const checks = useMemo(
-    () => (p.goal.jobAd.trim() ? checkRequirements(p.goal.jobAd, p) : []),
-    [p],
-  );
+  const terms = useMemo(() => (p.goal.jobAd.trim() ? requirementTerms(p.goal.jobAd, p) : []), [p]);
   if (!p.goal.jobAd.trim()) return null;
-  const groups: [RequirementCheck['status'], string][] = [
-    ['missing', t('עוד לא מופיע בקורות החיים', 'Not in your CV yet')],
-    ['partial', t('מופיע בחלקו', 'Partly mentioned')],
-    ['found', t('כבר מופיע', 'Already mentioned')],
-  ];
+  const chip = (x: RequirementTerm) => (
+    <li key={x.label} title={x.source} dir="auto">
+      {x.found ? '✓ ' : ''}
+      {x.label}
+      {x.optional && <small>{t(' (יתרון)', ' (advantage)')}</small>}
+    </li>
+  );
+  const missing = terms.filter((x) => !x.found);
+  const found = terms.filter((x) => x.found);
   return (
     <section className={`job-check${compact ? ' compact' : ''}`}>
-      <h2>{t('הדרישות מול קורות החיים שלכם', 'The requirements and your CV')}</h2>
-      <p className="muted">
-        {t(
-          'בדיקה של מילים מהמודעה, לא ציון התאמה. ניסוח אחר לאותו דבר עלול לא להיות מזוהה. הוסיפו רק ניסיון שבאמת יש לכם, ולא כל דרישה חייבת להופיע.',
-          'A check of words from the ad, not a fit score. Different wording for the same thing may be missed. Add only experience you really have; not every requirement has to appear.',
-        )}
-      </p>
-      {!checks.length && (
-        <p>
+      <h2>{t('הדרישות מול קורות החיים', 'Requirements and your CV')}</h2>
+      {!terms.length ? (
+        <p className="muted">
           {t(
-            'לא מצאנו במודעה רשימת דרישות. נסו להדביק את המודעה המלאה, כולל החלק "דרישות".',
-            'We found no list of requirements. Try pasting the full ad, including the "Requirements" part.',
+            'לא זיהינו דרישות במודעה. הדביקו את המודעה המלאה, כולל החלק של הדרישות.',
+            'No requirements recognised. Paste the full ad, including the requirements.',
           )}
         </p>
-      )}
-      {groups.map(([status, title]) => {
-        const rows = checks.filter((c) => c.status === status);
-        if (!rows.length) return null;
-        return (
-          <details
-            key={status}
-            className={`job-group job-${status}`}
-            open={status !== 'found' || !compact}
-          >
-            <summary>
-              {title} ({rows.length})
-            </summary>
-            <ul>
-              {rows.map((r) => (
-                <li key={r.text}>
-                  <p dir="auto">
-                    {r.text}
-                    {r.optional && <span className="job-tag">{t('יתרון', 'Advantage')}</span>}
-                  </p>
-                  {status === 'partial' && (
-                    <small dir="auto">
-                      {t('מופיע: ', 'Mentioned: ')}
-                      {r.found.join(', ')}
-                      {r.missing.length > 0 && (
-                        <>
-                          {' · '}
-                          {t('לא מופיע: ', 'Not mentioned: ')}
-                          {r.missing.join(', ')}
-                        </>
-                      )}
-                    </small>
-                  )}
-                  {status !== 'missing' && r.where && (
-                    <small className="job-where" dir="auto">
-                      {t('בקורות החיים: ', 'In your CV: ')}
-                      {r.where}
-                    </small>
-                  )}
-                </li>
-              ))}
-            </ul>
-            {status === 'missing' && (
+      ) : (
+        <>
+          {missing.length > 0 && (
+            <>
+              <h3>{t('עוד לא מופיע אצלכם', 'Not in your CV yet')}</h3>
+              <ul className="job-chips missing">{missing.map(chip)}</ul>
               <p className="muted">
                 {t(
-                  'יש לכם ניסיון אמיתי באחד מאלה? הוסיפו אותו לתפקיד המתאים או לכישורים, במילים של המודעה.',
-                  'Have real experience in one of these? Add it to the matching role or to your skills, in the words of the ad.',
+                  'יש לכם ניסיון אמיתי באחד מאלה? הוסיפו אותו, במילים של המודעה. אם לא, זה בסדר.',
+                  'Have real experience in one of these? Add it, in the words of the ad. If not, that is fine.',
                 )}
               </p>
+            </>
+          )}
+          {found.length > 0 && (
+            <>
+              <h3>{t('כבר מופיע', 'Already in your CV')}</h3>
+              <ul className="job-chips found">{found.map(chip)}</ul>
+            </>
+          )}
+          <p className="muted job-note">
+            {t(
+              'בדיקה של מילים, לא ציון התאמה. ניסוח אחר לאותו דבר עלול לא להיות מזוהה.',
+              'A word check, not a fit score. Different wording may be missed.',
             )}
-          </details>
-        );
-      })}
+          </p>
+        </>
+      )}
     </section>
   );
 }

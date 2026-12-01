@@ -397,7 +397,7 @@ export const SKILL_GROUPS: SkillGroup[] = [
     /גננ|גן ילדים|סייע|צהרון|קייטנ|מדריכ|תנועת נוער|נוער|ילדים|בייביסיט|חינוך מיוחד|kindergarten|preschool|nanny|babysit|childcare|\bcamps?\b|youth|counselor|teaching assistant|special education/i,
     [
       'השגחה על ילדים|Child supervision',
-      'הפעלת ילדים|Running children\'s activities',
+      "הפעלת ילדים|Running children's activities",
       'הדרכת קבוצות|Group facilitation',
       'תכנון פעילויות|Activity planning',
       'שמירה על בטיחות ילדים|Child safety',

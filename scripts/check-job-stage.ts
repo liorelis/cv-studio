@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { newProfile, normalizeProfile } from '../src/model/defaults';
 import { switchJob } from '../src/guided/JobStep';
-import { checkRequirements, requirementLines } from '../src/guided/job-check';
+import { requirementLines, requirementTerms } from '../src/guided/job-check';
 
 // Requirement lines: only the requirements part, advantages marked, benefits skipped.
 const ad = `About us
@@ -27,50 +27,61 @@ assert.deepEqual(
 
 // The check reads the CV; it never changes it.
 const p = newProfile();
-p.skills = ['Excel'];
-p.summary = 'Customer service shift manager.';
+p.skills = ['Excel', 'Zendesk'];
+p.summary = 'Customer service shift manager. Built automations.';
 const before = JSON.stringify(p);
-const checks = checkRequirements(
-  'Requirements:\n- Experience in customer service\n- Proficiency in Excel\n- Experience with Salesforce',
+const terms = requirementTerms(
+  'Requirements:\n- Experience in customer service\n- Experience with Zendesk and Salesforce\n- Automation using APIs\nNice to have\n- Fluent Hebrew',
   p,
 );
 assert.deepEqual(
-  checks.map((c) => c.status),
-  ['found', 'found', 'missing'],
+  terms.map((x) => [x.label, x.found, x.optional]),
+  [
+    ['Customer service', true, false],
+    ['Zendesk', true, false],
+    ['Salesforce', false, false],
+    ['Automation', true, false],
+    ['APIs', false, false],
+    ['Hebrew', false, true],
+  ],
 );
-assert.equal(checks[0].where, 'Customer service shift manager.');
 assert.equal(JSON.stringify(p), before);
 
-// Switching jobs keeps all content; the summary is kept per job.
+// Switching jobs keeps all content; the headline and summary are kept per job.
 const d = newProfile();
 d.summary = 'Summary for job A';
-d.experience = [{ ...d.experience[0], title: 'Shift manager' } as never].filter(Boolean);
-d.goal.role = 'Job A';
+d.goal.role = 'Headline A';
+d.goal.jobTitle = 'Job A';
 d.goal.company = 'A Ltd';
 d.goal.jobAd = 'Requirements:\n- A thing';
 switchJob(d, null); // save A, start a new job
-assert.equal(d.goal.role, '');
+assert.equal(d.goal.jobTitle, undefined);
 assert.equal(d.goal.jobAd, '');
 assert.equal(d.goal.jobs?.length, 1);
 assert.equal(d.summary, 'Summary for job A', 'content is kept when adding a job');
-d.goal.role = 'Job B';
+assert.equal(d.goal.role, 'Headline A', 'the headline is kept for the new job');
+d.goal.jobTitle = 'Job B';
+d.goal.role = 'Headline B';
 d.summary = 'Summary for job B';
 switchJob(d, d.goal.jobs![0]); // back to A
-assert.equal(d.goal.role, 'Job A');
+assert.equal(d.goal.jobTitle, 'Job A');
 assert.equal(d.goal.company, 'A Ltd');
+assert.equal(d.goal.role, 'Headline A');
 assert.equal(d.summary, 'Summary for job A');
 assert.deepEqual(
-  d.goal.jobs?.map((j) => [j.role, j.summary]),
-  [['Job B', 'Summary for job B']],
+  d.goal.jobs?.map((j) => [j.jobTitle, j.role, j.summary]),
+  [['Job B', 'Headline B', 'Summary for job B']],
 );
 
 // Backups keep the jobs; old drafts without them load unchanged.
 const round = normalizeProfile(JSON.parse(JSON.stringify(d)));
 assert.equal(round.goal.company, 'A Ltd');
-assert.equal(round.goal.jobs?.[0].role, 'Job B');
+assert.equal(round.goal.jobs?.[0].jobTitle, 'Job B');
+assert.equal(round.goal.jobTitle, 'Job A');
 const old = normalizeProfile({ personal: {}, goal: { role: 'X', jobAd: '' } });
 assert.equal('jobs' in old.goal, false);
 assert.equal('company' in old.goal, false);
+assert.equal('jobTitle' in old.goal, false);
 console.log(
-  'PASS job stage: requirement lines, read-only check, switching jobs keeps content with a summary per job, backups',
+  'PASS job stage: requirement lines, requirement topics in and not in the CV, read-only, switching jobs keeps content with a headline and summary per job, backups',
 );
