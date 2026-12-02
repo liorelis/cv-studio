@@ -273,6 +273,21 @@ export default function AdminDashboard({ email }: { email: string }) {
             </table>
           </div>
         </details>
+        <details className="admin-export">
+          <summary>ייצוא סיכום לסקירה</summary>
+          <p>
+            קובץ JSON עם ספירות מצרפיות בלבד של שימוש ומשובים: בלי טקסט המשובים, בלי תוכן קורות חיים
+            ובלי מזהים. ההורדה לא משנה נתונים.
+          </p>
+          <div className="row">
+            <a className="btn" href="/api/admin/insights?days=7&download=1" download>
+              7 ימים אחרונים
+            </a>
+            <a className="btn ghost" href="/api/admin/insights?days=30&download=1" download>
+              30 ימים אחרונים
+            </a>
+          </div>
+        </details>
         <div className="admin-reset">
           <button
             type="button"
