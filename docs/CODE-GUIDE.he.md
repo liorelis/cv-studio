@@ -98,6 +98,8 @@ function changeSummary(text: string) {
 6. קראי את ה־diff, שמרי commit והעלי ל־GitHub.
 7. פרסמי ל־Cloudflare בנפרד, כשאת רוצה שהשינוי יופיע באתר החי.
 
+בדיקות QA בדפדפן אמיתי (בנייה, שמירה, ייבוא, אייפון, PDF ו-Word) רצות מהעוזר המלכותי. הפירוט ב־[qa/README.he.md](../qa/README.he.md).
+
 הוראות ההרצה נמצאות ב־[README בעברית](../README.he.md), והוראות הפרסום ב־[README הראשי](../README.md#deployment).
 
 </div>
