@@ -22,11 +22,11 @@ A free Hebrew/English CV builder for job seekers in Israel. Reply to Lior in Heb
 
 ## Code map
 - Stack: React + TypeScript, vinext (Vite), Cloudflare Workers + D1 (only usage stats and feedback, never CV content).
-- Guided flow (questions, steps): src/guided/Studio.tsx. Skills catalogue: src/guided/skills.ts (groups matched by role/field regex, rows "עברית|English|aliases").
+- Guided flow (questions, steps): src/guided/Studio.tsx. Question bank/engine: src/questions/. Answers to CV lines and fact checks: src/phrasing/. Skills catalogue: src/guided/skills.ts (groups matched by role/field regex, rows "עברית|English|aliases").
 - Data model and load normalisation: src/model/types.ts, src/model/defaults.ts (normalizeProfile), src/model/schema.ts.
 - Text helpers: src/model/text.ts (titleCase, nameCase, nameFix, contractions). Dates: src/model/dates.ts. Phone: src/model/phone.ts.
 - CV render: src/render/CvDocument.tsx, CSS in src/render/cvStyles.ts (font sizes scale with --f), Word export hand-built in src/render/docx.ts.
-- Templates: classic, modern, minimal, sidebar, twocol (TEMPLATE_LOOK in cvStyles.ts). Headings top/side via headingsBeside(). design.fit (0.85-1) shrinks to fit one page.
+- Templates: classic, modern, teal, minimal, sidebar, twocol (TEMPLATE_LOOK in cvStyles.ts). Headings top/side via headingsBeside(). design.fit (0.85-1) shrinks to fit one page.
 - Review findings: src/diagnosis/rules.ts (with dismiss support). UI: src/ui/ (OnePage.tsx, Preview.tsx, Findings.tsx, CapsCheck.tsx), src/screens/Design.tsx.
 - Tests: `npm run verify` (typecheck + scripts/check-*.ts). Add a check there when changing behaviour.
 - More docs: docs/CODE-GUIDE.he.md, MAINTENANCE-HE.txt.

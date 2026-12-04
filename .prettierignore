@@ -17,6 +17,5 @@ scripts/vite/
 scripts/connector-preview/
 lib/connector-*.mts
 lib/connector-*.d.ts
-lib/connectors.ts
 lib/connector-context.ts
 cloudflare-env.d.ts
