@@ -27,6 +27,8 @@
 | תרגומי ממשק וכותרות המסמך             | [`src/i18n.ts`](../src/i18n.ts)                                                                                                                    |
 | ייבוא קורות חיים קיימים               | [`src/import/`](../src/import/)                                                                                                                    |
 | קריאת טקסט היסטוריית עבודה            | [`HistoryHelper.tsx`](../src/guided/HistoryHelper.tsx), [`history.ts`](../src/guided/history.ts)                                                   |
+| שאלות מקצועיות לכל תפקיד              | [`bank.ts`](../src/questions/bank.ts), [`engine.ts`](../src/questions/engine.ts) |
+| הפיכת תשובות לשורות ושמירה על עובדות   | [`rules.ts`](../src/phrasing/rules.ts), [`phrase.ts`](../src/phrasing/phrase.ts), [`facts.ts`](../src/phrasing/facts.ts), [`coach.ts`](../src/phrasing/coach.ts) |
 | בדיקה והמלצות לשיפור                  | [`src/diagnosis/rules.ts`](../src/diagnosis/rules.ts)                                                                                              |
 | תבניות, גופנים ועיצוב המסמך           | [`cvStyles.ts`](../src/render/cvStyles.ts), [`CvDocument.tsx`](../src/render/CvDocument.tsx)                                                       |
 | פלט Word                              | [`src/render/docx.ts`](../src/render/docx.ts)                                                                                                      |
@@ -65,6 +67,8 @@ function changeSummary(text: string) {
 ## מה רץ בדפדפן ומה רץ בשרת
 
 - **`src/`** מכיל את הממשק, טיוטת קורות החיים, כללי הניסוח והייצוא. הטיוטה נשמרת במכשיר.
+  - **`src/questions/`** בנק השאלות המקצועיות (`bank.ts`, נתונים בלבד) והמנוע שמחליט אילו שאלות לשאול (`engine.ts`).
+  - **`src/phrasing/`** הופך את תשובות המשתמש לשורות בקורות החיים (`rules.ts`, `phrase.ts`), בודק שמספרים ועובדות לא השתנו (`facts.ts`) ומציע משימות לשיפור ניסוח (`coach.ts`). לא מוסיף עובדות שלא נמסרו.
 - **`app/`** מכיל דפי אתר ונתיבי שרת. `app/Builder.tsx` מחבר את האפליקציה לדף הראשי.
 - **`app/api/`** מטפל במשובים, מדידת שימוש ופעולות האדמין.
 - **`lib/`** מכיל עזרי שרת, אימות וכללי מדידה.
@@ -77,7 +81,7 @@ function changeSummary(text: string) {
 
 **סדר השלבים אינו המספר השמור שלהם.** `src/model/navigation.ts` קובע את סדר ההתקדמות. מזהי השלבים נשמרים בטיוטות ובכתובות. כדי לשנות סדר, עדכני את הזרימה ולא את משמעות המזהים שכבר נשמרו.
 
-**תיקיית `screens` אינה נקודת הכניסה לכל המסכים.** המסלול הפעיל מנוהל ב־`guided/Studio.tsx`; חלק מהמסכים בתיקיית `screens` שייכים למסלול קודם. לפני שינוי, חפשי מי מייבא את הקובץ. מסך העיצוב `Design.tsx` משמש את המסלול הפעיל.
+**תיקיית `screens` אינה נקודת הכניסה לכל המסכים.** המסלול הפעיל מנוהל ב־`guided/Studio.tsx`. בתיקיית `screens` נשאר רק מסך העיצוב וההורדה `Design.tsx`; המסכים של המסלול הקודם נמחקו.
 
 ## כללי עבודה פשוטים
 
