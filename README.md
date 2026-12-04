@@ -8,6 +8,19 @@ Free, Hebrew-first resume builder with an English CV option. React and TypeScrip
 - [GitHub workflow in Hebrew](GITHUB-HE.txt)
 - [Live website](https://cv-studio.liorelis-cv.workers.dev/)
 
+## What it does
+
+- Builds a one-page CV in Hebrew or English, step by step, with guided questions for each role and skill section.
+- Imports an existing CV from a PDF, Word or text file so the user can start from what they already have.
+- Compares the CV with a pasted job description and flags missing or weak points.
+- Suggests wording improvements with local writing rules; nothing enters the CV until the user approves it.
+- Exports the finished CV to Word and PDF.
+- Keeps the CV draft in the user's browser, with a JSON backup for moving it between devices.
+
+## How it was built
+
+I defined the product, user flows and the Word/PDF output checks, and built and deployed it with Claude Code and Codex. The front end is React and TypeScript on vinext/Vite; the server runs on Cloudflare Workers with a D1 database for feedback, coarse usage data and admin content. Changes go through pull requests and `npm run verify` before deployment.
+
 ## Local development
 
 Use Node.js 22.13 or newer. From the project folder:

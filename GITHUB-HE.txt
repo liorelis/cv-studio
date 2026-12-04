@@ -1,7 +1,7 @@
 ניהול CV Studio ב-GitHub
 
 המאגר: https://github.com/liorelis/cv-studio
-המאגר פרטי. הכניסה היא דרך חשבון GitHub שלך.
+המאגר ציבורי: כל אחד יכול לקרוא את הקוד, ורק את יכולה לשנות אותו.
 האתר החי: https://cv-studio.liorelis-cv.workers.dev/
 
 לשינוי קטן דרך הדפדפן:
