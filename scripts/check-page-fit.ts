@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { defaultDesign, newProfile, newExperience, normalizeProfile } from '../src/model/defaults';
-import { nextPageFit, MIN_AUTO_FIT } from '../src/model/page-fit';
+import { nextPageFit, minAutoFit, BODY_PT, MIN_BODY_PT } from '../src/model/page-fit';
 import { printedPageCount } from '../src/model/pagination';
 import { backupJSON, parseBackup } from '../src/model/store';
 import { CvDocument } from '../src/render/CvDocument';
@@ -26,16 +26,19 @@ assert.deepEqual(nextPageFit(design, 1.01), { fit: 0.98 });
 Object.assign(design, nextPageFit(design, 1.01));
 assert.equal(nextPageFit(design, 1), null, 'stop as soon as the measured page fits');
 Object.assign(design, nextPageFit(design, 5));
-assert.equal(design.fit, MIN_AUTO_FIT);
+for (let i = 0; i < 10 && nextPageFit(design, 5); i++)
+  Object.assign(design, nextPageFit(design, 5));
+assert.equal(design.fit, minAutoFit(design.template));
+assert.equal(design.fit, 0.91, '11pt templates may reach 10pt body text, not further');
 assert.equal(nextPageFit(design, 5), null, 'irreducible overflow stops without an update loop');
 assert.deepEqual(
   nextPageFit({ ...design, fit: 0.88 }, 5),
-  { fit: MIN_AUTO_FIT },
+  { fit: 0.91 },
   'restore readability in old automatic drafts',
 );
 assert.deepEqual(
   nextPageFit({ ...design, fit: 0.88 }, 0.8),
-  { fit: MIN_AUTO_FIT },
+  { fit: 0.91 },
   'readability matters even when an old draft fits',
 );
 assert.equal(
@@ -43,7 +46,16 @@ assert.equal(
   null,
   'manual layout remains untouched',
 );
-assert(10.5 * MIN_AUTO_FIT >= 10);
+for (const [template, body] of Object.entries(BODY_PT)) {
+  const min = minAutoFit(template as TemplateId);
+  assert(body * min >= MIN_BODY_PT, `${template}: body stays at least 10pt`);
+  assert(body * (min - 0.01) < MIN_BODY_PT, `${template}: floor is not stricter than needed`);
+}
+assert.deepEqual(
+  nextPageFit({ ...design, template: 'sidebar', fit: 0.91 }, 1.2),
+  { fit: 0.96 },
+  'switching to a 10.5pt template restores its own readable floor',
+);
 assert.deepEqual(nextPageFit({ ...defaultDesign(), spacing: 'airy' }, 2), { spacing: 'compact' });
 
 // Fit changes layout alone. Both renderers must retain every fact in all templates/languages.
@@ -85,10 +97,12 @@ for (const cvLang of ['he', 'en'] as const) {
       assert(html.includes(text), `${template}/${cvLang}: HTML retained ${text}`);
       assert(word.includes(text), `${template}/${cvLang}: Word retained ${text}`);
     }
-    assert(html.includes('--f:0.96'));
+    assert(html.includes(`--f:${minAutoFit(template)}`));
+    assert(html.includes('tight'), 'fitting tightens margins and line height');
     assert(word.includes('w:top="567"'));
     const defaults = docxParts(p)['word/styles.xml'];
-    assert(defaults.includes(`w:sz w:val="${template === 'sidebar' ? 20 : 21}"`));
+    const wordBody = Number(defaults.match(/<w:sz w:val="(\d+)"/)?.[1]);
+    assert(wordBody >= 20 && wordBody <= 21, `${template}: Word body is 10-10.5pt at the floor`);
   }
 }
 console.log(

@@ -38,7 +38,7 @@ function findTails(): Tail[] {
 import { useT } from '../i18n';
 import { useApp } from './controls';
 import type { Profile } from '../model/types';
-import { MIN_AUTO_FIT } from '../model/page-fit';
+import { minAutoFit } from '../model/page-fit';
 
 /** Usable height of an A4 page in the preview (1123px minus the 14mm margins), and a typical line. */
 const PAGE_BODY = 1017;
@@ -50,6 +50,7 @@ export function OnePage() {
   const { p, pages, update, toast } = useApp();
   const t = useT();
   const fit = p.design.fit ?? 1;
+  const minFit = minAutoFit(p.design.template);
   const [tails, setTails] = useState<Tail[]>([]);
   useEffect(() => {
     const id = setTimeout(() => setTails(pages > 1.001 ? findTails() : []), 300);
@@ -76,8 +77,8 @@ export function OnePage() {
       </label>
       <p className="muted">
         {t(
-          'קודם מצמצמים רווחים, ואז מקטינים את הטקסט בעד 4%, לגודל של לפחות 10 נקודות. שום תוכן לא נמחק. אם לא נכנס, משאירים יותר מעמוד אחד.',
-          'Spacing is tightened first, then text is reduced by up to 4%, staying at least 10pt. No content is removed. If it still does not fit, additional pages are kept.',
+          'קודם מצמצמים רווחים ושוליים, ואז מקטינים מעט את הטקסט, אבל לא פחות מ-10 נקודות. שום תוכן לא נמחק. אם עדיין לא נכנס, משאירים יותר מעמוד אחד ומראים מה אפשר לקצר.',
+          'Spacing and margins are tightened first, then text is reduced slightly, never below 10pt. No content is removed. If it still does not fit, additional pages are kept and you see what could be shortened.',
         )}
       </p>
       {fit < 1 && (
@@ -276,7 +277,7 @@ export function OnePage() {
                 `To fit one page, free up about ${over} lines.`,
               )}
         </p>
-        {p.design.autoFit !== false && fit <= MIN_AUTO_FIT + 0.001 && (
+        {p.design.autoFit !== false && fit <= minFit + 0.001 && (
           <p className="muted">
             {t(
               'הגענו לגבול ההתאמה ששומר על טקסט קריא. המסמך ימשיך לעמוד נוסף, וכל התוכן נשמר. אפשר לקצר ידנית לפי ההמלצות.',
@@ -286,7 +287,7 @@ export function OnePage() {
         )}
         {tips.length > 0 && (
           <>
-            {fit > MIN_AUTO_FIT + 0.001 && (
+            {fit > minFit + 0.001 && (
               <p className="muted">
                 {p.design.spacing === 'compact'
                   ? t(
