@@ -103,13 +103,18 @@ earlier.show = true;
       const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
       const words = html.replace(/<[^>]+>/g, '');
       assert(html.includes('cv-para'), template);
-      assert(words.includes('Led a team of 7. Built reports for 100+ accounts.'), template);
+      assert(words.includes('Led a team of 7.'), template);
+      assert(words.includes('Built reports for 100+ accounts.'), template);
+      // Each line is its own paragraph, so there is visible space between the points.
+      assert.equal((html.match(/class="cv-para"/g) || []).length, 2, template);
       assert(!words.includes('accounts..'), template);
       assert(words.includes('Handled over 150 accounts'), template);
       assert.equal((html.match(/<ul>/g) || []).length, 1, template);
       const xml = docxParts(p)['word/document.xml'];
       const xmlWords = xml.replace(/<[^>]+>|\u200e/g, '');
-      assert(xmlWords.includes('Led a team of 7. Built reports for 100+ accounts.'), template);
+      assert(xmlWords.includes('Led a team of 7.'), template);
+      assert(xmlWords.includes('Built reports for 100+ accounts.'), template);
+      assert(!xmlWords.includes('Led a team of 7. Built'), template);
       assert.equal((xml.match(/<w:numId w:val="1"\/>/g) || []).length, 1, template);
     }
   }
