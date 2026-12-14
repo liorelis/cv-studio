@@ -56,7 +56,7 @@ assert.equal(companyRoles([current, { ...earlier, kind: 'volunteer' }]).length, 
 assert.equal(companyRoles([current, { ...earlier, org: 'Example Company Ltd' }]).length, 2);
 for (const lang of ['he', 'en'] as const) {
   p.cvLang = lang;
-  for (const template of ['classic', 'modern', 'minimal'] as const) {
+  for (const template of ['classic', 'modern', 'minimal', 'teal'] as const) {
     p.design.template = template;
     const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
     const xml = docxParts(p)['word/document.xml'];
@@ -70,6 +70,12 @@ for (const lang of ['he', 'en'] as const) {
       assert(!output.includes('example   company'));
     }
     assert(!xml.includes('<w:tbl>'));
+    // Roles under one company are indented in Word too, the company name is not.
+    const paraWith = (t: string) => xml.split('<w:p>').find((x) => x.includes(t)) || '';
+    assert(/<w:ind w:left="200"\/>/.test(paraWith('Team Lead')));
+    assert(/<w:ind w:left="540" w:hanging="220"\/>/.test(paraWith('Led a team of 7')));
+    assert(!paraWith('Example Company').includes('<w:ind '));
+    assert(!paraWith('Different Company').includes('<w:ind '));
     assert(html.includes('cv-company-group'));
     assert(html.includes('2021 - 2024'));
     assert(html.includes(lang === 'he' ? '2024 - היום' : '2024 - Present'));
