@@ -70,12 +70,13 @@ for (const lang of ['he', 'en'] as const) {
       assert(!output.includes('example   company'));
     }
     assert(!xml.includes('<w:tbl>'));
-    // Roles under one company are indented in Word too, the company name is not.
+    // Every workplace has the same shape: company on its own line, roles below it, no indent.
     const paraWith = (t: string) => xml.split('<w:p>').find((x) => x.includes(t)) || '';
-    assert(/<w:ind w:left="200"\/>/.test(paraWith('Team Lead')));
-    assert(/<w:ind w:left="540" w:hanging="220"\/>/.test(paraWith('Led a team of 7')));
+    assert(!paraWith('Team Lead').includes('<w:ind '));
     assert(!paraWith('Example Company').includes('<w:ind '));
+    assert(!paraWith('Example Company').includes('Team Lead'));
     assert(!paraWith('Different Company').includes('<w:ind '));
+    assert.equal((html.match(/class="cv-company-name"/g) || []).length, 2, template);
     assert(html.includes('cv-company-group'));
     assert(html.includes('2021 - 2024'));
     assert(html.includes(lang === 'he' ? '2024 - היום' : '2024 - Present'));
@@ -90,9 +91,21 @@ earlier.show = true;
 {
   const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
   assert.equal((html.match(/cv-new-company/g) || []).length, 1);
-  assert(!/cv-company-group cv-new-company/.test(html));
+  // The second workplace has one role, and it still gets its own company line.
+  assert(/cv-company-group cv-new-company/.test(html));
   const xml = docxParts(p)['word/document.xml'];
   assert.equal((xml.match(/w:color="DFE3E8"/g) || []).length, 1);
+}
+// A one-paragraph role at a single-role company keeps its one line (no extra company line).
+{
+  other.compact = true;
+  other.bullets = [{ id: 'o1', text: 'Built monthly reports', source: 'user' }];
+  const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
+  assert.equal((html.match(/class="cv-company-name"/g) || []).length, 1);
+  const xml = docxParts(p)['word/document.xml'];
+  assert.equal((xml.match(/Different Company/g) || []).length, 1);
+  delete other.compact;
+  other.bullets = [];
 }
 // Paragraph instead of bullets: same words, no list, other roles untouched, survives backup.
 {
