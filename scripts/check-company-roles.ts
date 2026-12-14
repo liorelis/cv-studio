@@ -79,6 +79,51 @@ const restored = parseBackup(backupJSON(p));
 assert.deepEqual(restored.experience, normalizeProfile(p).experience);
 earlier.show = false;
 assert.equal(companyRoles(visibleExperience(p, 'experience'))[0].items.length, 1);
+earlier.show = true;
+// A second workplace starts with a visible separator in preview/PDF and Word.
+{
+  const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
+  assert.equal((html.match(/cv-new-company/g) || []).length, 1);
+  assert(!/cv-company-group cv-new-company/.test(html));
+  const xml = docxParts(p)['word/document.xml'];
+  assert.equal((xml.match(/w:color="DFE3E8"/g) || []).length, 1);
+}
+// Paragraph instead of bullets: same words, no list, other roles untouched, survives backup.
+{
+  current.bullets = [
+    { id: 'a', text: 'Led a team of 7', source: 'user' },
+    { id: 'b', text: 'Built reports for 100+ accounts.', source: 'user' },
+  ];
+  current.paragraph = true;
+  const snapshot = JSON.stringify(current.bullets);
+  for (const lang of ['he', 'en'] as const) {
+    p.cvLang = lang;
+    for (const template of ['classic', 'modern', 'minimal', 'teal', 'sidebar', 'twocol'] as const) {
+      p.design.template = template;
+      const html = renderToStaticMarkup(createElement(CvDocument, { profile: p }));
+      const words = html.replace(/<[^>]+>/g, '');
+      assert(html.includes('cv-para'), template);
+      assert(words.includes('Led a team of 7. Built reports for 100+ accounts.'), template);
+      assert(!words.includes('accounts..'), template);
+      assert(words.includes('Handled over 150 accounts'), template);
+      assert.equal((html.match(/<ul>/g) || []).length, 1, template);
+      const xml = docxParts(p)['word/document.xml'];
+      const xmlWords = xml.replace(/<[^>]+>|\u200e/g, '');
+      assert(xmlWords.includes('Led a team of 7. Built reports for 100+ accounts.'), template);
+      assert.equal((xml.match(/<w:numId w:val="1"\/>/g) || []).length, 1, template);
+    }
+  }
+  assert.equal(JSON.stringify(current.bullets), snapshot);
+  assert.equal(
+    parseBackup(backupJSON(p)).experience.find((x) => x.id === current.id)?.paragraph,
+    true,
+  );
+  delete current.paragraph;
+  assert.equal(
+    normalizeProfile(p).experience.find((x) => x.id === current.id)?.paragraph,
+    undefined,
+  );
+}
 console.log(
-  'PASS company roles: no repeated employer question when known; independent new role; exact-name grouping; dates, bullets, order and backups preserved; hidden roles, unknown employers, 3 templates and both languages',
+  'PASS company roles: paragraph option keeps text and backups; separator between workplaces; no repeated employer question when known; independent new role; exact-name grouping; dates, bullets, order and backups preserved; hidden roles, unknown employers, 3 templates and both languages',
 );

@@ -69,7 +69,7 @@ export function Preview() {
         : '';
       const blocks = Array.from(
         el.querySelectorAll<HTMLElement>(
-          '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-inline,.cv-sec>p,.cv-sec-body>p,.cv-compact,.cv-refs' +
+          '.cv-head,.cv-sec>h2,.cv-company-name,.cv-item-head,.cv-note,.cv-doc li,.cv-para,.cv-inline,.cv-sec>p,.cv-sec-body>p,.cv-compact,.cv-refs' +
             (whole ? ',' + whole : ''),
         ),
       )

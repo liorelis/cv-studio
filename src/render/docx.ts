@@ -2,7 +2,13 @@ import { emphasisParts } from '../model/emphasis';
 import { displaySkillGroups } from '../model/skill-groups';
 import { companyRoles } from '../model/company-roles';
 import { formatPhone } from '../model/phone';
-import { plainPunctuation, displayCvText, compactLines, capFirst } from '../model/text';
+import {
+  plainPunctuation,
+  displayCvText,
+  compactLines,
+  paragraphLines,
+  capFirst,
+} from '../model/text';
 import { uniqueLanguages, languageLabel } from '../model/languages';
 // Word export, built by hand (WordprocessingML) so it stays small and fully
 // RTL-aware. Arial for sans fonts and Times New Roman for the serif font, since
@@ -100,6 +106,15 @@ export function docxParts(p: Profile): Record<string, string> {
   ) =>
     `<w:p><w:pPr>${o.keepNext ? '<w:keepNext/>' : ''}${o.keepLines ? '<w:keepLines/>' : ''}${o.bullet && o.hl !== 'star' ? '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr>' : ''}${o.hl === 'bar' ? `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="12" w:space="4" w:color="${accent}"/></w:pBdr>` : ''}${o.hl === 'tint' ? `<w:shd w:val="clear" w:color="auto" w:fill="${tint}"/>` : ''}${o.hl === 'star' ? '<w:tabs><w:tab w:val="left" w:pos="340"/></w:tabs>' : o.tabEnd ? `<w:tabs><w:tab w:val="end" w:pos="${o.tabEnd}"/></w:tabs>` : ''}${o.borderTop ? `<w:pBdr><w:top w:val="single" w:sz="6" w:space="6" w:color="${o.borderTop}"/></w:pBdr>` : ''}${o.headBar ? `<w:pBdr><w:${rtl ? 'right' : 'left'} w:val="single" w:sz="18" w:space="5" w:color="${o.headBar}"/><w:bottom w:val="single" w:sz="4" w:space="2" w:color="E3E7EB"/></w:pBdr>` : ''}${o.border ? `<w:pBdr><w:bottom w:val="single" w:sz="${o.borderSz ?? 6}" w:space="${o.borderSz ? 8 : 1}" w:color="${o.border}"/></w:pBdr>` : ''}${rtl ? '<w:bidi/>' : ''}<w:spacing w:before="${o.before ?? 0}" w:after="${o.after ?? sp(40)}"/>${o.hl === 'star' ? '<w:ind w:left="340" w:hanging="220"/>' : ''}${o.center ? '<w:jc w:val="center"/>' : ''}</w:pPr>${o.hl === 'star' ? run('✦', { color: accent, sz: 18 }) + '<w:r><w:tab/></w:r>' : ''}${hlRuns(runs, o.hl)}</w:p>`;
 
+  /** Adds a light top rule and some space before a paragraph (the first line of a new workplace). */
+  const companyRule = (xml: string) =>
+    xml
+      .replace(
+        /(<w:tabs>|<w:bidi\/>|<w:spacing )/,
+        `<w:pBdr><w:top w:val="single" w:sz="4" w:space="6" w:color="DFE3E8"/></w:pBdr>$1`,
+      )
+      .replace(/w:before="(\d+)"/, (_, n) => `w:before="${Math.max(Number(n), sp(160))}"`);
+
   const classic = p.design.template === 'classic';
   const modern = p.design.template === 'modern';
   const teal = p.design.template === 'teal';
@@ -163,6 +178,7 @@ export function docxParts(p: Profile): Record<string, string> {
     textKeys?: string[],
     noteKey?: string,
     styles?: (LineStyle | undefined)[],
+    asParagraph = false,
   ) => {
     title = capFirst(title);
     org = capFirst(org);
@@ -213,6 +229,18 @@ export function docxParts(p: Profile): Record<string, string> {
         );
       if (note)
         P.push(para(noteKey ? rich(note, noteKey) : run(note), { keepNext: true, after: sp(40) }));
+      if (asParagraph && lines.length) {
+        // One running paragraph, same words as the lines, no bullets.
+        P.push(
+          para(
+            paragraphLines(lines)
+              .map((l, i) => (i ? run(' ') : '') + (textKeys?.[i] ? rich(l, textKeys[i]) : run(l)))
+              .join(''),
+            { after: sp(40) },
+          ),
+        );
+        return;
+      }
       lines.forEach((l, i) =>
         P.push(
           para(textKeys?.[i] ? rich(l, textKeys[i]) : run(l), {
@@ -440,8 +468,9 @@ export function docxParts(p: Profile): Record<string, string> {
         if (x.trim()) P.push(para(rich(x.trim(), `extra:${i}`), { bullet: true, after: sp(20) }));
       });
     else
-      companyRoles(visibleExperience(p, s)).forEach((group) => {
+      companyRoles(visibleExperience(p, s)).forEach((group, gi, groups) => {
         const grouped = !!group.name && group.items.length > 1;
+        const groupStart = P.length;
         if (grouped)
           P.push(
             para(run(capFirst(group.name), { b: true, color: teal ? accent : undefined }), {
@@ -489,8 +518,22 @@ export function docxParts(p: Profile): Record<string, string> {
             e.bullets.filter((b) => b.text.trim()).map((b) => `bullet:${e.id}:${b.id}`),
             `company:${e.id}`,
             e.bullets.filter((b) => b.text.trim()).map((b) => b.style),
+            !!e.paragraph,
           );
         });
+        // Each workplace after the first starts with a light rule, as in the preview
+        // (not between two one-paragraph roles, which already read as separate lines).
+        const oneLine = (g: (typeof groups)[number]) =>
+          g.items.length === 1 &&
+          !!g.items[0].compact &&
+          g.items[0].bullets.some((b) => b.text.trim());
+        if (
+          gi > 0 &&
+          !(oneLine(group) && oneLine(groups[gi - 1])) &&
+          P[groupStart] &&
+          !P[groupStart].includes('<w:pBdr>')
+        )
+          P[groupStart] = companyRule(P[groupStart]);
       });
     if (grid) {
       const parts = P.splice(start);
