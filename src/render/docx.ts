@@ -115,6 +115,16 @@ export function docxParts(p: Profile): Record<string, string> {
       )
       .replace(/w:before="(\d+)"/, (_, n) => `w:before="${Math.max(Number(n), sp(160))}"`);
 
+  /** Moves a paragraph (and its bullet, if any) inwards by ROLE_INDENT twips from the start edge. */
+  const ROLE_INDENT = 200;
+  const indentRole = (xml: string) =>
+    xml.includes('<w:ind ')
+      ? xml.replace(/<w:ind w:left="(\d+)"/, (_, n) => `<w:ind w:left="${Number(n) + ROLE_INDENT}"`)
+      : xml.replace(
+          /(<w:spacing [^>]*\/>)/,
+          `$1<w:ind w:left="${xml.includes('<w:numPr>') ? 340 + ROLE_INDENT : ROLE_INDENT}"${xml.includes('<w:numPr>') ? ' w:hanging="220"' : ''}/>`,
+        );
+
   const classic = p.design.template === 'classic';
   const modern = p.design.template === 'modern';
   const teal = p.design.template === 'teal';
@@ -520,6 +530,10 @@ export function docxParts(p: Profile): Record<string, string> {
             !!e.paragraph,
           );
         });
+        // Roles under one company sit indented below its name, as in the preview, so the
+        // company stays at the start edge and the hierarchy company > role > lines is clear.
+        if (grouped)
+          for (let i = groupStart + 1; i < P.length; i++) P[i] = indentRole(P[i]);
         // Each workplace after the first starts with a light rule, as in the preview
         // (not between two one-paragraph roles, which already read as separate lines).
         const oneLine = (g: (typeof groups)[number]) =>

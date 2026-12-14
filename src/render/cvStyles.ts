@@ -264,7 +264,7 @@ const CV_CSS_RAW = `
 .cv-doc.teal .cv-sec>h2{color:#1F3A4D;font-size:var(--cv-h,12.5pt);font-weight:700;letter-spacing:0;text-transform:none;border-inline-start:2.6pt solid var(--cv-accent);border-bottom:.6pt solid #e3e7eb;padding:0 0 2pt;padding-inline-start:6pt;margin-bottom:calc(5pt*var(--s))}
 .cv-doc.teal .cv-org,.cv-doc.teal .cv-company-name{color:var(--cv-accent);font-weight:600}
 .cv-doc.teal .cv-company-name{font-size:10.5pt;margin:calc(6pt*var(--s)) 0 calc(2pt*var(--s))}
-.cv-doc.teal .cv-company-group>.cv-item{border:0;padding:0}
+.cv-doc.teal .cv-company-group>.cv-item{border:0;border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 30%,#fff);padding-inline-start:9pt}
 .cv-doc.teal .cv-role{font-weight:700;color:#1F3A4D}
 .cv-doc.teal .cv-dash{font-size:0}
 .cv-doc.teal .cv-dash::before{content:'|';font-size:10pt;color:#c9ced4;padding:0 7pt}
