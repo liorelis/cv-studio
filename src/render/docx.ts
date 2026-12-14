@@ -230,13 +230,12 @@ export function docxParts(p: Profile): Record<string, string> {
       if (note)
         P.push(para(noteKey ? rich(note, noteKey) : run(note), { keepNext: true, after: sp(40) }));
       if (asParagraph && lines.length) {
-        // One running paragraph, same words as the lines, no bullets.
-        P.push(
-          para(
-            paragraphLines(lines)
-              .map((l, i) => (i ? run(' ') : '') + (textKeys?.[i] ? rich(l, textKeys[i]) : run(l)))
-              .join(''),
-            { after: sp(40) },
+        // Each line is its own short paragraph, same words, no bullets, with a small gap between them.
+        paragraphLines(lines).forEach((l, i) =>
+          P.push(
+            para(textKeys?.[i] ? rich(l, textKeys[i]) : run(l), {
+              after: sp(i < lines.length - 1 ? 80 : 40),
+            }),
           ),
         );
         return;

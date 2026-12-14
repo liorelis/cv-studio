@@ -293,18 +293,18 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
           <p className="cv-note">{rich(e.companyDescription.trim(), `company:${e.id}`)}</p>
         )}
         {lines.length > 0 && e.paragraph ? (
-          <p className="cv-para">
+          // Each line is its own short paragraph, without a bullet, with a small gap between them.
+          <div className="cv-paras">
             {paragraphLines(lines.map((b) => b.text.trim())).map((text, i) => (
-              <Fragment key={lines[i].id}>
-                {i > 0 && ' '}
+              <p key={lines[i].id} className="cv-para">
                 {preview && isFresh(lines[i].text.trim()) ? (
                   <mark className="cv-fresh">{rich(text, `bullet:${e.id}:${lines[i].id}`)}</mark>
                 ) : (
                   rich(text, `bullet:${e.id}:${lines[i].id}`)
                 )}
-              </Fragment>
+              </p>
             ))}
-          </p>
+          </div>
         ) : lines.length > 0 ? (
           <ul>
             {lines.map((b) => (

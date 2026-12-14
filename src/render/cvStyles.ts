@@ -133,7 +133,7 @@ const CV_CSS_RAW = `
 .cv-item-title b{font-weight:700}
 .cv-dates{white-space:nowrap;color:#5c5c5c;font-size:9.5pt;font-variant-numeric:tabular-nums}
 .cv-doc ul{margin:calc(3pt*var(--s)) 0 0;padding-inline-start:1.15em}
-.cv-doc .cv-para{margin:calc(3pt*var(--s)) 0 0}
+.cv-doc .cv-para{margin:calc(3pt*var(--s)) 0 0}.cv-doc .cv-paras .cv-para+.cv-para{margin-top:calc(5pt*var(--s))}
 /* A new workplace starts with a light rule and a little air, so it is clear where the previous one ends. */
 .cv-doc .cv-new-company{margin-top:calc(5pt*var(--s));padding-top:calc(7pt*var(--s));border-top:1px solid #dfe3e8}
 .cv-doc .cv-compact+.cv-compact.cv-new-company{margin-top:calc(3pt*var(--s));padding-top:0;border-top:0}
