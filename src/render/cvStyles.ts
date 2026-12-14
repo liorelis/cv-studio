@@ -187,12 +187,13 @@ const CV_CSS_RAW = `
 .cv-doc.modern .cv-sec-summary,.cv-doc.modern .cv-sec-skills,.cv-doc.modern .cv-sec-languages,.cv-doc.modern .cv-sec-extra{break-inside:avoid;page-break-inside:avoid}
 .cv-doc.modern .cv-company-name{break-after:avoid;page-break-after:avoid}
 
-.cv-doc.minimal .cv-head{margin-bottom:20pt;text-align:start}
-.cv-doc.minimal .cv-sec{margin-top:20pt}
+.cv-doc.minimal .cv-head{margin-bottom:calc(20pt*var(--s));text-align:start}
+/* Minimal keeps its airy gaps, but they follow the spacing choice like every other template, so Compact and fitting work here too. */
+.cv-doc.minimal .cv-sec{margin-top:calc(20pt*var(--s))}
 .cv-doc.minimal .cv-name{color:var(--cv-accent);font-size:var(--cv-name,26pt);font-weight:700;letter-spacing:.01em}
 .cv-doc.minimal .cv-sec>h2{border:0;border-bottom:.5pt solid var(--cv-accent);color:var(--cv-accent);letter-spacing:.14em;font-weight:700}
 .cv-doc.minimal .cv-dates{font-style:italic}.cv-doc .cv-compact p{margin:0}.cv-doc .cv-compact+.cv-compact{margin-top:calc(3pt*var(--s))}
-.cv-doc.minimal .cv-item{margin-bottom:12pt}
+.cv-doc.minimal .cv-item{margin-bottom:calc(12pt*var(--s))}
 .cv-doc li.hl-star{list-style:none}
 .cv-doc li.hl-star::before{content:'✦';color:var(--cv-accent);display:inline-block;width:1.15em;margin-inline-start:-1.15em;font-size:.85em;speak:never}
 .cv-doc li.hl-bar{border-inline-start:2pt solid var(--cv-accent);padding-inline-start:5pt}
@@ -275,6 +276,8 @@ const CV_CSS_RAW = `
 .cv-doc.teal .cv-sec-projects .cv-org{color:#6b7280;font-weight:400}
 .cv-doc.teal p.cv-skill-group strong{color:#1F3A4D}
 .cv-doc.teal .cv-sec-summary,.cv-doc.teal .cv-sec-skills,.cv-doc.teal .cv-sec-languages{break-inside:avoid;page-break-inside:avoid}
+/* Fitting to one page: lines sit a little closer (as in the Word file), after spacing and before any smaller text. Doubled class to outrank each template's own line height. */
+.cv-doc.cv-doc.tight{line-height:1.3}
 /* Hebrew is never letter-spaced: spaced letters read badly and come out of the PDF as single letters, which job sites cannot read. */
 .cv-doc[lang=he] .cv-sec>h2,.cv-doc[lang=he] .cv-name{letter-spacing:0}
 `;
