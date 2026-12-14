@@ -133,7 +133,11 @@ const CV_CSS_RAW = `
 .cv-item-title b{font-weight:700}
 .cv-dates{white-space:nowrap;color:#5c5c5c;font-size:9.5pt;font-variant-numeric:tabular-nums}
 .cv-doc ul{margin:calc(3pt*var(--s)) 0 0;padding-inline-start:1.15em}
-.cv-doc li{margin-bottom:calc(2pt*var(--s))}/* An English line inside a Hebrew CV keeps its own direction, so its full stop and brackets land in the right place. Alignment stays with the document. */.cv-doc[dir=rtl] li,.cv-doc[dir=rtl] .cv-compact p,.cv-doc[dir=rtl] .cv-note,.cv-doc[dir=rtl] .cv-sec-summary p{unicode-bidi:plaintext;text-align:right}
+.cv-doc .cv-para{margin:calc(3pt*var(--s)) 0 0}
+/* A new workplace starts with a light rule and a little air, so it is clear where the previous one ends. */
+.cv-doc .cv-new-company{margin-top:calc(5pt*var(--s));padding-top:calc(7pt*var(--s));border-top:1px solid #dfe3e8}
+.cv-doc .cv-compact+.cv-compact.cv-new-company{margin-top:calc(3pt*var(--s));padding-top:0;border-top:0}
+.cv-doc li{margin-bottom:calc(2pt*var(--s))}/* An English line inside a Hebrew CV keeps its own direction, so its full stop and brackets land in the right place. Alignment stays with the document. */.cv-doc[dir=rtl] li,.cv-doc[dir=rtl] .cv-para,.cv-doc[dir=rtl] .cv-compact p,.cv-doc[dir=rtl] .cv-note,.cv-doc[dir=rtl] .cv-sec-summary p{unicode-bidi:plaintext;text-align:right}
 .cv-doc p{margin:0}
 .cv-note{color:#3c3c3c;margin-top:1pt}
 .cv-skills-groups{display:block}

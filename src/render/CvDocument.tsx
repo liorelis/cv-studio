@@ -10,6 +10,7 @@ import {
   plainPunctuation,
   displayCvText,
   compactLines,
+  paragraphLines,
   capFirst,
 } from '../model/text';
 import { isFresh } from './fresh';
@@ -25,7 +26,13 @@ import {
 } from '../model/dates';
 import type { EducationItem, ExperienceItem, Profile, SectionId } from '../model/types';
 import { LEVEL_LABEL, sectionLabel } from '../i18n';
-import { SPACING_SCALE, sideSectionsFor, TEMPLATE_LOOK, accentOf, headingsBeside } from './cvStyles';
+import {
+  SPACING_SCALE,
+  sideSectionsFor,
+  TEMPLATE_LOOK,
+  accentOf,
+  headingsBeside,
+} from './cvStyles';
 
 /** For Word export: keep Latin abbreviations and parentheses in place inside Hebrew lines. */
 export const fixBidi = (t: string): string =>
@@ -190,7 +197,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         g.stage === 3 &&
         (g.question === 'roles' || g.question === 'history')));
   const clash = yearClashIds(p.experience.filter((x) => x.show));
-  const expItem = (e: ExperienceItem, grouped = false) => {
+  const expItem = (e: ExperienceItem, grouped = false, newCompany = false) => {
     const lines = e.bullets.filter((b) => b.text.trim());
     const org = grouped
       ? e.location.trim()
@@ -203,7 +210,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
       const texts = compactLines(lines.map((b) => b.text.trim()));
       return (
         <div
-          className={`cv-item cv-compact${editing ? ' cv-editing' : ''}`}
+          className={`cv-item cv-compact${newCompany ? ' cv-new-company' : ''}${editing ? ' cv-editing' : ''}`}
           key={e.id}
           data-edit-item={preview ? e.id : undefined}
           data-edit-kind={preview ? e.kind : undefined}
@@ -233,7 +240,7 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
     }
     return (
       <div
-        className={`cv-item${editing ? ' cv-editing' : ''}`}
+        className={`cv-item${newCompany ? ' cv-new-company' : ''}${editing ? ' cv-editing' : ''}`}
         key={e.id}
         data-edit-item={preview ? e.id : undefined}
         data-edit-kind={preview ? e.kind : undefined}
@@ -285,7 +292,20 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
         {e.companyDescription?.trim() && (
           <p className="cv-note">{rich(e.companyDescription.trim(), `company:${e.id}`)}</p>
         )}
-        {lines.length > 0 ? (
+        {lines.length > 0 && e.paragraph ? (
+          <p className="cv-para">
+            {paragraphLines(lines.map((b) => b.text.trim())).map((text, i) => (
+              <Fragment key={lines[i].id}>
+                {i > 0 && ' '}
+                {preview && isFresh(lines[i].text.trim()) ? (
+                  <mark className="cv-fresh">{rich(text, `bullet:${e.id}:${lines[i].id}`)}</mark>
+                ) : (
+                  rich(text, `bullet:${e.id}:${lines[i].id}`)
+                )}
+              </Fragment>
+            ))}
+          </p>
+        ) : lines.length > 0 ? (
           <ul>
             {lines.map((b) => (
               <li key={b.id} className={b.style ? `hl-${b.style}` : undefined}>
@@ -424,14 +444,15 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
       );
     else
       body = visibleExperience(p, s, preview).length
-        ? companyRoles(visibleExperience(p, s, preview)).map((group) =>
+        ? companyRoles(visibleExperience(p, s, preview)).map((group, gi) =>
             group.name && group.items.length > 1 ? (
-              <div className="cv-company-group" key={group.key}>
+              <div className={`cv-company-group${gi > 0 ? ' cv-new-company' : ''}`} key={group.key}>
                 <h3 className="cv-company-name">{tx(capFirst(group.name))}</h3>
                 {group.items.map((e) => expItem(e, true))}
               </div>
             ) : (
-              group.items.map((e) => expItem(e))
+              // Each workplace after the first starts with a rule, so it is clear where one ends.
+              group.items.map((e, i) => expItem(e, false, gi > 0 && i === 0))
             ),
           )
         : empty(soon);

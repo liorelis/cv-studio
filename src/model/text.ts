@@ -105,6 +105,11 @@ export function compactLines(lines: string[]): string[] {
   });
 }
 
+/** Lines of a role printed as one paragraph, as written: only a missing full stop is added so sentences do not run together. */
+export function paragraphLines(lines: string[]): string[] {
+  return lines.map((l) => (/[.!?:;…]["')\]]?$/.test(l) ? l : l + '.'));
+}
+
 /** Contractions do not belong in a CV: "You're" -> "You are", "can't" -> "cannot". The person approves the change. */
 const CONTRACTIONS: Record<string, string> = {
   "i'm": 'I am',

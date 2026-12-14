@@ -5,7 +5,7 @@ import { LineStyleMenu } from '../ui/LineStyleMenu';
 import { useEffect, useRef, useState } from 'react';
 import { uid } from '../model/defaults';
 import type { ExperienceItem } from '../model/types';
-import { useApp } from '../ui/controls';
+import { Seg, useApp } from '../ui/controls';
 import { useT } from '../i18n';
 import { Help } from '../ui/Help';
 import { RoleStory } from './RoleStory';
@@ -432,6 +432,31 @@ export function Writing({ item }: { item: ExperienceItem }) {
           <summary>
             {t('השורות שאישרתם למסמך', 'Your approved CV lines')} ({item.bullets.length})
           </summary>
+          <div className="line-layout">
+            <span className="muted">{t('איך להציג בקורות החיים?', 'How to show in the CV?')}</span>
+            <Seg
+              label={t('תצוגת התיאור', 'Description layout')}
+              value={item.paragraph ? 'paragraph' : 'bullets'}
+              onChange={(v: 'bullets' | 'paragraph') =>
+                set((x) => {
+                  if (v === 'paragraph') x.paragraph = true;
+                  else delete x.paragraph;
+                })
+              }
+              options={[
+                { id: 'bullets', label: t('נקודות', 'Bullet points') },
+                { id: 'paragraph', label: t('פסקה', 'Paragraph') },
+              ]}
+            />
+            {item.compact && (
+              <span className="muted">
+                {t(
+                  'כרגע התפקיד מוצג כשורה מרוכזת. אפשר לשנות בשלב העיצוב.',
+                  'This role currently prints as one compact line. You can change this in Design.',
+                )}
+              </span>
+            )}
+          </div>
           {item.bullets.map((b, i) => (
             <article key={b.id} id={`b-${item.id}-${i}`} className="approved-line">
               <BoldLine

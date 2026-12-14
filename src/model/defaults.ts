@@ -364,6 +364,7 @@ export function normalizeProfile(raw: unknown, depth = 0): Profile {
         }),
         show: bool(o.show, true),
         ...(o.compact === true ? { compact: true } : {}),
+        ...(o.paragraph === true ? { paragraph: true } : {}),
         ...(typeof o.rank === 'number' && Number.isFinite(o.rank)
           ? { rank: Math.max(0, Math.round(o.rank)) }
           : {}),
