@@ -207,10 +207,15 @@ assert.equal(normStory.experience[0].previousBullets?.[0].text, 'הטקסט המ
 const storyXml = docxParts(storyProfile)['word/document.xml'];
 assert(storyXml.includes('2021 - היום'));
 assert(!storyXml.includes('03/2021'));
-assert(
-  storyXml.replace(/<[^>]+>/g, '').includes('חברה לדוגמה - מנהלת צוות'),
-  'organisation and role in reading order',
-);
+// The company has its own line and the role follows it, in reading order.
+{
+  const text = storyXml.replace(/<[^>]+>/g, '');
+  assert(text.indexOf('חברה לדוגמה') < text.indexOf('מנהלת צוות'), 'organisation before role');
+  assert(
+    !storyXml.split('<w:p>').some((x) => x.includes('חברה לדוגמה') && x.includes('מנהלת צוות')),
+    'organisation and role on separate lines',
+  );
+}
 assert(storyXml.includes('עסק בתחום השירות'));
 const storyPrompt = privatePrompt(storyProfile, storyRole, '');
 assert(storyPrompt.includes('3 עד 4'));

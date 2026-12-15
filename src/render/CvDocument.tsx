@@ -445,7 +445,9 @@ export function CvDocument({ profile, preview = false }: { profile: Profile; pre
     else
       body = visibleExperience(p, s, preview).length
         ? companyRoles(visibleExperience(p, s, preview)).map((group, gi) =>
-            group.name && group.items.length > 1 ? (
+            // Every workplace has the same shape: the company on its own line, its roles below it.
+            // A one-paragraph role keeps its single line, which is the point of that option.
+            group.name && (group.items.length > 1 || !group.items[0].compact) ? (
               <div className={`cv-company-group${gi > 0 ? ' cv-new-company' : ''}`} key={group.key}>
                 <h3 className="cv-company-name">{tx(capFirst(group.name))}</h3>
                 {group.items.map((e) => expItem(e, true))}

@@ -124,8 +124,10 @@ const CV_CSS_RAW = `
 .cv-item:last-child{margin-bottom:0}
 .cv-item-head{display:flex;justify-content:space-between;align-items:baseline;gap:12pt}
 .cv-item-title{min-width:0}
-.cv-company-name{font:inherit;font-weight:700;margin:9pt 0 5pt;break-after:avoid}
-.cv-company-group>.cv-item{padding-inline-start:10pt;border-inline-start:1pt solid #d6d6d6}
+/* A workplace: the company on its own line, a little larger; each role below it with its dates, no indent or side line. */
+.cv-company-name{font:inherit;font-weight:700;font-size:1.06em;margin:0 0 calc(2pt*var(--s));break-after:avoid}
+.cv-doc.cv-doc .cv-company-group>.cv-item{margin-bottom:0}.cv-doc.cv-doc .cv-company-group>.cv-item+.cv-item{margin-top:calc(7pt*var(--s))}
+.cv-company-group .cv-role{font-weight:600;color:#333}
 /* Role title first, dates at the far end of the same line: the usual CV layout, no gap in the middle */
 .cv-work-head{justify-content:space-between;gap:12pt}
 .cv-doc .cv-work-head .cv-dates{order:2;flex:0 0 auto;color:#111}
@@ -174,8 +176,7 @@ const CV_CSS_RAW = `
 .cv-doc.modern ul{margin-top:calc(3pt*var(--s))}
 .cv-doc.modern li{margin-bottom:calc(1.5pt*var(--s))}
 /* Several roles at one company: company once, roles stacked under it to show progression. */
-.cv-doc.modern .cv-company-name{font-size:11pt;color:#111827;margin:calc(9pt*var(--s)) 0 calc(4pt*var(--s))}
-.cv-doc.modern .cv-company-group>.cv-item{border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 30%,#fff);padding-inline-start:9pt;margin-bottom:calc(6pt*var(--s))}
+.cv-doc.modern .cv-company-name{color:#111827}
 /* Education: degree, institution, dates and details clearly apart. */
 .cv-doc.modern .cv-sec-education .cv-item-title>span{color:#374151}
 /* Skills: compact category lines, readable lists. */
@@ -211,7 +212,6 @@ const CV_CSS_RAW = `
 .cv-doc.sidebar .cv-sep::after{content:'|'}.cv-doc.sidebar .cv-sep{font-size:0}.cv-doc.sidebar .cv-sep::after{font-size:10pt}
 .cv-doc.sidebar .cv-sec>h2{color:var(--cv-accent);font-size:var(--cv-h,11pt);letter-spacing:0;line-height:1.15}
 .cv-doc.sidebar .cv-dates{font-weight:700;color:#1f1f1f}
-/* Roles under one employer are indented with a line, so it is clear they belong to it. */.cv-doc.sidebar .cv-company-group>.cv-item{border:0;border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 35%,#fff);padding-inline-start:9pt}
 .cv-doc.sidebar .cv-item{margin-bottom:calc(5pt*var(--s))}.cv-doc.sidebar .cv-company-name{margin:0 0 3pt}.cv-doc.sidebar li{margin-bottom:1pt}
 .cv-doc.sidebar:not(.heads-side) .cv-sec{margin-top:0;border-top:.75pt solid var(--cv-accent);padding:calc(6pt*var(--s)) 0}
 .cv-doc.sidebar:not(.heads-side) .cv-head+.cv-sec{border-top:0}
@@ -263,8 +263,6 @@ const CV_CSS_RAW = `
 .cv-doc.teal .cv-sec{margin-top:calc(11pt*var(--s))}
 .cv-doc.teal .cv-sec>h2{color:#1F3A4D;font-size:var(--cv-h,12.5pt);font-weight:700;letter-spacing:0;text-transform:none;border-inline-start:2.6pt solid var(--cv-accent);border-bottom:.6pt solid #e3e7eb;padding:0 0 2pt;padding-inline-start:6pt;margin-bottom:calc(5pt*var(--s))}
 .cv-doc.teal .cv-org,.cv-doc.teal .cv-company-name{color:var(--cv-accent);font-weight:600}
-.cv-doc.teal .cv-company-name{font-size:10.5pt;margin:calc(6pt*var(--s)) 0 calc(2pt*var(--s))}
-.cv-doc.teal .cv-company-group>.cv-item{border:0;border-inline-start:1pt solid color-mix(in srgb,var(--cv-accent) 30%,#fff);padding-inline-start:9pt}
 .cv-doc.teal .cv-role{font-weight:700;color:#1F3A4D}
 .cv-doc.teal .cv-dash{font-size:0}
 .cv-doc.teal .cv-dash::before{content:'|';font-size:10pt;color:#c9ced4;padding:0 7pt}
